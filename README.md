@@ -53,7 +53,7 @@ Copy `content/tinkerings/_template.md` to a lowercase hyphenated filename like `
 
 Lower `order` values come first. Unnumbered projects follow in filename order. Gallery and list views use the same files. Search matches the short name, question, story and demo label. The gallery switches to a denser layout at five projects. Each story works without JavaScript.
 
-A new project gets a numbered notebook. To use your own artwork, put an image in `public/illustrations/` and add `illustration: /illustrations/bike-map.svg` to the front matter. The illustration fits a 5:4 area. The four animated originals are in `src/ProjectArt.jsx`.
+A new project gets a numbered notebook. To use your own artwork, put an image in `public/illustrations/` and add `illustration: /illustrations/bike-map.svg` to the front matter. The build rejects external image URLs and missing files. The illustration fits a 5:4 area. The four animated originals are in `src/ProjectArt.jsx`.
 
 An interactive demo is optional. Add a `demo` block with a label and its copy, then register a dynamic import under the filename key in `src/Tinkerings.jsx`. The Solid component receives `copy` and a reactive `active` prop. Pause media when inactive. The demo stays mounted after its first visit.
 

@@ -7,7 +7,9 @@ const date=value=>value instanceof Date?value.toISOString().slice(0,10):String(v
 export function checkIllustration(project,siteUrl){
  if(!project.illustration)return;
  const url=new URL(project.illustration,new URL('/tinkerings/',siteUrl));
- if(url.origin!==new URL(siteUrl).origin)return;
+ if(url.origin!==new URL(siteUrl).origin){
+  throw Error(`Use a local illustration for ${project.id}: ${project.illustration}`);
+ }
  const file=path.join('public',decodeURIComponent(url.pathname));
  if(!fs.statSync(file,{throwIfNoEntry:false})?.isFile()){
   throw Error(`Missing illustration for ${project.id}: ${project.illustration}`);

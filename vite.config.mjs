@@ -1,10 +1,21 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import solid from 'vite-plugin-solid';
 import { readContent } from './src/site.mjs';
 export default defineConfig(({isSsrBuild})=>({
  build:isSsrBuild ? {copyPublicDir:false} : {manifest:true,rollupOptions:{input:'src/main.jsx'}},
  server:{host:'127.0.0.1',port:5176,strictPort:true},
- plugins:[solid({ssr:true,hot:false}),{name:'markdown-pages',configureServer(server){
+ plugins:[solid({ssr:true,hot:false}),{name:'markdown-pages',
+ configurePreviewServer(server){
+  // Resolve generated directories before Vite falls back to the homepage.
+  server.middlewares.use((req,res,next)=>{
+   const {pathname,search}=new URL(req.url,'http://localhost');
+   if(!/^(\/[a-z0-9-]+)+$/.test(pathname) || !existsSync('dist'+pathname+'/index.html'))return next();
+   res.writeHead(302,{Location:pathname+'/'+search});
+   res.end();
+  });
+ },
+ configureServer(server){
   server.watcher.add('content');
   server.watcher.on('change',file=>{if(file.includes('/content/'))server.ws.send({type:'full-reload'});});
   server.middlewares.use(async(req,res,next)=>{

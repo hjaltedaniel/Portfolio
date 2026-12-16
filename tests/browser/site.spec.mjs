@@ -87,21 +87,39 @@ test('project IDs stay separate from home mounts and Markdown survives escaping'
  await expect(page.locator('#takeover h2')).toBeVisible();
 });
 
-test('a failed demo leaves the story and keyboard navigation usable',async({page})=>{
- const errors=[];
- page.on('pageerror',error=>errors.push(error.message));
- await useProjects(page,['village','weights'].map(id=>collection.projects.find(p=>p.id===id)));
- await page.route('**/assets/Log-*.js',route=>route.abort());
- await page.goto('/tinkerings/#village');
- await page.locator('.renewal button:visible').first().focus();
- await page.keyboard.press('ArrowRight');
- await expect(page.locator('#weights .prose')).toBeVisible();
- await expect(page.locator('#weights [data-demo]')).toBeHidden();
- await expect(page.locator('dialog :focus')).toHaveCount(1);
- await page.keyboard.press('ArrowLeft');
- await expect(page.locator('#village .membership')).toBeVisible();
- expect(errors).toEqual([]);
+test('Village opens from directory links and encoded fragments',async({page})=>{
+ for(const path of ['/tinkerings#village','/tinkerings/#%76illage','/tinkerings/#village']){
+  await page.goto(path);
+  await expect(page.locator('dialog #village .membership')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+ }
 });
+
+for(const extension of ['js','css']){
+ test(`a failed demo ${extension} keeps the story usable across visits`,async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await useProjects(page,['village','weights'].map(id=>collection.projects.find(p=>p.id===id)));
+  await page.route(`**/assets/Log-*.${extension}`,route=>route.abort());
+  await page.goto('/tinkerings/#village');
+  await page.locator('.renewal button:visible').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#weights .prose')).toBeVisible();
+  await expect(page.locator('#weights [data-demo]')).toHaveCount(0);
+  await expect(page.locator('dialog :focus')).toHaveCount(1);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#village .membership')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#weights .prose')).toBeVisible();
+  await expect(page.locator('#weights [data-demo]')).toHaveCount(0);
+  expect(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth)).toBe(true);
+  await page.unroute(`**/assets/Log-*.${extension}`);
+  await page.reload();
+  await expect(page.locator('#weights .squat')).toBeVisible();
+  expect(errors).toEqual([]);
+ });
+}
 
 test('skip to content does not refocus a previously dismissed project',async({page})=>{
  await page.goto('/tinkerings/');

@@ -24,7 +24,8 @@ function checkReferences(html,slug){
   if(script || stylesheet)assert.doesNotMatch(href,/umbraco\.io|Overtal|vue|fontawesome/i);
   const url=new URL(href,base);
   if(url.origin!==base.origin)continue;
-  const file='dist'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':'');
+  let file='dist'+decodeURIComponent(url.pathname);
+  if(fs.statSync(file,{throwIfNoEntry:false})?.isDirectory())file=file.replace(/\/$/,'')+'/index.html';
   assert.ok(fs.statSync(file,{throwIfNoEntry:false})?.isFile(),slug+' → '+href);
   if(!url.hash || !file.endsWith('.html'))continue;
   if(!ids.has(file)){
@@ -38,6 +39,9 @@ function checkReferences(html,slug){
 test('article links resolve query strings and fragments against the destination',()=>{
  const slug='/blog/my-energy-data/';
  checkReferences('<a href="/tinkerings/?via=blog#village">Village</a>',slug);
+ checkReferences('<a href="/tinkerings#village">Village</a>',slug);
+ checkReferences('<a href="/tinkerings/#%76illage">Village</a>',slug);
+ assert.throws(()=>checkReferences('<a href="/tinkerings#missing-project">Missing</a>',slug),/missing-project/);
  assert.throws(()=>checkReferences('<a href="/tinkerings/#missing-project">Missing</a>',slug),/missing-project/);
 });
 
@@ -50,6 +54,8 @@ test('legacy dependency checks allow project names and editorial references',()=
 test('local project illustrations must resolve to files',()=>{
  const check=illustration=>checkIllustration({id:'map',illustration},data.site.url);
  check('/favicon.svg?v=2');
+ assert.throws(()=>check('https://images.example.org/pin.svg'),/local illustration for map/);
+ assert.throws(()=>check('//images.example.org/pin.svg'),/local illustration for map/);
  assert.throws(()=>check('/illustrations/missing-map.svg'),/Missing illustration for map/);
  assert.throws(()=>check('/illustrations/'),/Missing illustration for map/);
 });

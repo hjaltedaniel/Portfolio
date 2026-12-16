@@ -65,6 +65,7 @@ function Tools({copy,links,picker}){
 function Viewer({copy,links,stories}){
  const [current,setCurrent]=createSignal(null);
  const [items,setItems]=createSignal(links);
+ const loads=Object.create(null);
  let dialog,heading,opener;
  async function show(link){
   const entering=!dialog.open;
@@ -95,10 +96,11 @@ function Viewer({copy,links,stories}){
   }
   const root=article.querySelector('[data-demo]');
   if(root && !root.hasChildNodes() && Object.hasOwn(demos,article.id)){
-   // The Markdown story remains usable if the optional module cannot load.
-   const Demo=await demos[article.id]().then(module=>module.default,()=>null);
+   // Share pending imports. Retrying after a CSS failure can mount an unstyled demo.
+   loads[article.id]??=demos[article.id]().then(module=>module.default,()=>null);
+   const Demo=await loads[article.id];
+   if(!Demo)root.remove();
    if(current()!==link || root.hasChildNodes())return;
-   root.hidden=!Demo;
    if(Demo){
     const demo=JSON.parse(root.dataset.copy);
     render(()=><>
@@ -113,7 +115,10 @@ function Viewer({copy,links,stories}){
   }
  }
  function sync(){
-  show(links.find(link=>link.hash===location.hash));
+  let hash;
+  try{hash=decodeURIComponent(location.hash);}
+  catch{hash='';}
+  show(links.find(link=>link.hash===hash));
  }
  function close(){
   if(history.state?.project)history.back();
