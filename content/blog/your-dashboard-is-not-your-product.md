@@ -1,10 +1,12 @@
 ---
-title: Your dashboard is becoming one way in. Build for the others.
+title: What if your customer never opens your dashboard?
 description: What a household budget and a demo builder taught me about APIs, MCP and designing SaaS that customers can use beyond your dashboard.
 slug: your-dashboard-is-not-your-product
 date: 2026-10-26
 updated: 2026-10-26
 published: true
+mark: dashboard
+next: my-energy-data
 ---
 I've built a service for our household budget. I work with it through ChatGPT, alongside a bank connection provided by BankMCP.
 

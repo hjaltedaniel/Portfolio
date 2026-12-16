@@ -1,0 +1,99 @@
+[data-demo] {align-self:start;padding:8px 0 16px;text-align:center;font-size:15px}
+[data-demo="weights"] {
+ background:radial-gradient(var(--line) .65px,transparent .8px) center/12px 12px;
+ border:1px solid var(--line);
+ padding:12px 8px;
+}
+[data-demo] > strong {display:block;margin-bottom:16px;font-weight:500;letter-spacing:-.02em}
+.tools,.tools label,.controls,:is(.tools,.controls) button,.tinkerings dialog header {display:flex;align-items:center}
+.tools label {border-bottom:1px solid #969388;gap:8px;margin-right:20px}
+.tools label:focus-within {color:var(--red);border-color:currentColor}
+.tools input {width:140px;padding:8px 0;border:none;background:none;color:var(--ink);font:inherit}
+.tools input:focus-visible {outline:none}
+.tools input::placeholder {color:var(--muted)}
+:is(.tools,.controls) button {justify-content:center;min-height:44px;min-width:44px;padding:0;gap:6px;background:none;border:0;color:inherit}
+:is(.tools,.controls) button:hover {color:var(--red)}
+.tools button[aria-pressed=true] {border-radius:50%;background:var(--ink);color:var(--paper)}
+[data-tools] [role=status] {margin-top:18px}
+[data-tools] [role=status] button {background:none;border:0;text-decoration:underline;color:var(--red);padding:4px}
+.collection.rows {grid-template-columns:1fr;padding:0;gap:0}
+.rows a:not([hidden]) {display:grid;align-items:center;grid-template-columns:30px 74px 144px 1fr 24px;gap:18px;text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+.rows a:last-child {border-bottom:none}
+.collection.rows a .plate {width:68px}
+.collection.rows a strong {margin:0;font-size:17px}
+.collection.rows a span {display:block;margin:0;max-width:none;text-wrap:pretty}
+.rows small {display:block;color:var(--red);font-variant-numeric:tabular-nums}
+.rows a::after {content:"↗";font-size:20px}
+html:has(.tinkerings dialog[open]) {overflow:hidden}
+.tinkerings dialog {background:var(--paper);color:inherit;border:0;padding:0;width:min(94vw,940px);max-width:100%;max-height:92dvh;overscroll-behavior:contain;border-radius:6px;box-shadow:0 20px 70px #08070842}
+.tinkerings dialog::backdrop {background:#211c16aa;backdrop-filter:blur(7px)}
+.tinkerings dialog section {padding:0 34px 32px}
+.controls {position:sticky;top:0;background:var(--paper);z-index:2;border-bottom:1px solid var(--line);padding:12px 0}
+.controls button:first-child {margin-right:auto;font-size:15px}
+.tinkerings dialog header {gap:10px;margin:16px 0;color:var(--red);font-size:15px}
+.tinkerings dialog header .plate {width:60px;margin:0}
+dialog .project-stories article {margin:0 auto;scroll-margin-top:160px}
+dialog .project-stories article:not([hidden]):has([data-demo]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 5%;max-width:none}
+dialog [data-demo] {grid-row:1/3;align-self:center}
+dialog [data-demo]:empty {min-height:320px}
+dialog .project-stories h2 {margin:0}
+dialog article:not(:has([data-demo])) h2 {margin-bottom:20px}
+dialog .project-stories .prose {font-size:16px}
+@media(max-width:850px){
+ .tools label {margin-right:auto}
+ .tinkerings dialog section {padding:0 20px 24px}
+ .tinkerings dialog header {margin:10px 0}
+ dialog .project-stories article:not([hidden]):has([data-demo]) {display:block;max-width:520px}
+ dialog [data-demo] {margin-block:12px}
+}
+@media(max-width:620px){
+ .tinkerings dialog {width:100%;max-height:94dvh;margin:auto auto 0;border-radius:16px 16px 0 0}
+ .controls {padding:6px 0}
+ .rows a:not([hidden]) {grid-template-columns:58px 1fr 20px;gap:4px 12px;padding:12px 0}
+ .collection.rows a .plate {grid-row:1/3;width:58px}
+ .rows small {display:none}
+ .collection.rows a span {grid-row:2;grid-column:2;font-size:13px}
+ .rows a::after {grid-row:1/3;grid-column:3}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tinkerings dialog::backdrop {animation:shade .24s ease-out}
+ @keyframes shade {from{opacity:0}}
+ .collection a {animation:unpack .48s cubic-bezier(.15,.83,.3,1.15) backwards}
+ .collection a:nth-child(4n+2) {animation-delay:.06s}
+ .collection a:nth-child(4n+3) {animation-delay:.12s}
+ .collection a:nth-child(4n) {animation-delay:.18s}
+ @keyframes unpack {from {opacity:0;transform:translateY(14px) rotate(3deg)}}
+ .collection .plate {transition:transform .35s cubic-bezier(.15,.83,.3,1.42),filter .3s}
+ .collection a:is(:hover,:focus-visible) .plate {transform:translateY(-5px) rotate(var(--angle,0deg)) scale(1.07);filter:drop-shadow(2px 7px 1px #45311a26)}
+ :is(.collection a:is(:hover,:focus-visible),.tinkerings dialog header) .plate {
+  & .vinyl {transform-origin:49px 46px;animation:record-turn 1.7s linear 2}
+  & .needle {transform-origin:89px 28px;animation:cue 3.4s ease-in-out}
+  & .notes {animation:float-note 1.1s ease-in-out 3}
+  & .lift {transform-origin:60px 48px;animation:rep 1.3s ease-in-out 2}
+  & .effort {transform-origin:60px 48px;animation:effort 1.3s ease-in-out 2}
+  & .sunrise {animation:sunrise 2s ease-out}
+  & .trailer {animation:collect 2s ease-in-out}
+  & .letter {transform-origin:60px 40px;animation:peek 1.8s ease-in-out}
+  & .seal {transform-origin:60px 56px;animation:unseal 1.8s ease-in-out}
+ }
+ @keyframes record-turn {to{transform:rotate(360deg)}}
+ @keyframes cue {12%,85%{transform:rotate(24deg)}}
+ @keyframes float-note {50%{transform:translate(5px,-10px) rotate(3deg)}}
+ @keyframes rep {
+  12% {transform:translateY(5px) rotate(-6deg)}
+  36%,55% {transform:translateY(-13px) rotate(20deg)}
+  72% {transform:translateY(3px) rotate(-3deg)}
+  82% {transform:translateY(-2px)}
+ }
+ @keyframes effort {15%,70%{opacity:0;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+ @keyframes sunrise {50%{transform:translate(5px,-12px)}}
+ @keyframes collect {
+  24%{transform:translateX(19px);opacity:0}
+  25%{transform:translate(-85px,-2px);opacity:0}
+  42%{opacity:1}
+  68%{transform:translate(-25px,-3px)}
+  92%{transform:none}
+ }
+ @keyframes peek {30%,64%{transform:translateY(-20px) rotate(-6deg)}}
+ @keyframes unseal {20%,72%{transform:translateY(6px) rotate(35deg) scale(.8)}}
+}

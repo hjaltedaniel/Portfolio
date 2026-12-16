@@ -5,6 +5,9 @@ slug: household-budget-chatgpt
 date: 2026-10-26
 updated: 2026-10-26
 published: true
+mark: budget
+next: your-dashboard-is-not-your-product
+jump: "A practical guide: turn a spreadsheet workflow into a service"
 ---
 Our household budget used to live in a spreadsheet. More precisely, a Numbers workbook.
 

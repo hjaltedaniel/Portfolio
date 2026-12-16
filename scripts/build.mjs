@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readContent,renderPage,notFound,sitemap,rss } from '../src/site.mjs';
+import { readContent,sitemap,rss } from '../src/site.mjs';
+import { renderPage,notFound } from '../output/ssr/render.js';
 const data=readContent();
 const preview=Boolean(process.env.CONTEXT&&process.env.CONTEXT!=='production');
-const entry=JSON.parse(fs.readFileSync('dist/.vite/manifest.json','utf8'))['src/main.js'];
+const entry=JSON.parse(fs.readFileSync('dist/.vite/manifest.json','utf8'))['src/main.jsx'];
 const assets={js:'/'+entry.file,css:entry.css.map(file=>'/'+file)};
 for(const page of [...data.pages,...data.posts]){
  const dir=path.join('dist',page.slug);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'index.html'),renderPage(page,data,assets,preview));
