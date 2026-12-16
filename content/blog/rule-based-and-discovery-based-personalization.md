@@ -5,10 +5,13 @@ slug: rule-based-and-discovery-based-personalization
 date: 2026-11-16
 updated: 2026-11-16
 published: true
+mark: discovery
+next: your-dashboard-is-not-your-product
+jump: "Follow one reader through the portal"
 ---
-![An editorial illustration of a reader discovering a relevant resource among a vast landscape of overlooked articles, with a coral path leading towards an open doorway.](/illustrations/long-tail/library-discovery.webp)
-
 A website can have hundreds of useful articles and still behave as though it only has twelve.
+
+![An editorial illustration of a reader discovering a relevant resource among a vast landscape of overlooked articles, with a coral path leading towards an open doorway.](/illustrations/long-tail/library-discovery.webp)
 
 The homepage promotes a handful. The navigation makes room for the main categories. Editors link to the pieces they know best. Somewhere underneath all that sits a detailed guide that would answer a visitor's exact question, if only they could find it.
 

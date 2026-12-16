@@ -1,0 +1,20 @@
+.turntable {text-align:center}
+.turntable button.deck {display:block;margin:auto;width:min(100%,290px);background:none;border:0;padding:0;color:var(--ink)}
+.deck svg {display:block;width:100%;margin-bottom:10px}
+.deck span {display:inline-flex;align-items:center;gap:10px;justify-content:center;min-height:44px;background:var(--red);color:var(--paper);padding:0 20px}
+.deck span::before {content:"";border-block:6px solid transparent;border-left:10px solid}
+.spinning .deck span::before {border:5px solid}
+.deck:hover span {background:var(--ink)}
+.disc {transform-origin:109px 95px}
+.stylus {transform-origin:239px 46px;transform:rotate(-8deg)}
+.spinning .stylus {transform:rotate(27deg)}
+.song-options {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.turntable .song-options button {font-size:14px;min-height:44px;padding:6px 9px;border:1px solid var(--ink);color:var(--ink);background:var(--paper)}
+.turntable .song-options button:hover {background:var(--ink);color:var(--paper)}
+@media(prefers-reduced-motion:no-preference){
+ .stylus {transition:transform .35s ease}
+ .spinning .disc {animation:record-spin 1.8s linear infinite}
+}
+@keyframes record-spin {to{transform:rotate(360deg)}}
+.bright .label {fill:#24644b}
+.disc .label {transition:fill .35s}

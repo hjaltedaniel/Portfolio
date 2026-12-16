@@ -5,6 +5,18 @@ slug: my-energy-data
 date: 2026-10-26
 updated: 2026-10-26
 published: true
+mark: energy
+next: household-budget-chatgpt
+example:
+  title: What happened at 14:00?
+  caption: Fictional readings · Yesterday, 6 kWh across these three hours.
+  gap: Unknown
+  zero: Assumed zero
+  assume: Assume the missing hour was zero
+  restore: Show the gap again
+  recorded: 4 kWh recorded. The total is unknown.
+  estimated: 4 kWh in total? That apparent 33% drop depends entirely on the zero we just invented.
+  fallback: Assuming zero would give 4 kWh, an apparent 33% drop. We don’t know that consumption fell.
 ---
 I can log in and see my electricity consumption. I can open another service and look at my district heating. And I can open an app to see how much electricity I've used charging the car.
 
@@ -45,6 +57,8 @@ I enjoy figuring these things out. But having to understand three different auth
 Some of the most useful work happened after I could retrieve the data.
 
 A missing reading must stay missing. Treating it as zero would make a comparison look reassuringly precise while quietly making it wrong.
+
+<!-- energy-example -->
 
 Electricity consumption costs and invoice totals also answer different questions. An invoice can include subscriptions, advance payments or adjustments that aren't part of the consumption cost for the period I'm examining.
 

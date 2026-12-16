@@ -1,0 +1,191 @@
+.rewind {
+ border:0;
+ background:none;
+ color:var(--red);
+ padding:0;
+ font:inherit;
+ letter-spacing:inherit;
+ text-decoration:underline;
+ text-underline-offset:.18em;
+ text-decoration-thickness:1px;
+}
+.rewind:hover {color:var(--ink)}
+:root:has(.rewind[aria-expanded=true]) {
+ --paper:#090e36;
+ --ink:#fff9eb;
+ --red:#84eaff;
+ --line:#555d8a;
+ --muted:#c0c6ed;
+ --pixel:700 20px/1.1 "Pixelify Sans",monospace;
+ --gold:#ffe372;
+ color-scheme:dark;
+
+ & .grown-up {display:none}
+ & .intro {margin:10px 0 24px}
+ & .intro h1 {
+  font:var(--pixel);
+  font-size:clamp(46px,6.1vw,80px);
+  letter-spacing:-.025em;
+  color:var(--gold);
+  text-shadow:0 .055em #bb2857;
+ }
+ & .intro p {max-width:29em;margin-top:22px}
+ & .portrait {width:17%;margin-top:5px}
+ & .portrait .jersey {display:none}
+ & .portrait .orbit {stroke-dasharray:6 4;animation:none}
+ & .rewind {display:block;margin-top:6px;font-size:16px;min-height:36px}
+ & .rewind:hover {color:var(--gold)}
+ & .mast {padding-block:22px}
+ & .bar {border-bottom:1px solid var(--line);padding-bottom:10px}
+ & .bar h2 {font:var(--pixel);letter-spacing:0;color:var(--gold)}
+ & .mark {display:none}
+ & .entry {grid-template-columns:1fr 32px;padding-block:14px}
+ & .entry-title {font-size:clamp(21px,2vw,27px);text-wrap:pretty;text-decoration-color:#8f9cd0}
+ & .entry:hover {color:var(--gold)}
+ & footer {margin-top:36px}
+ & ::selection {background:var(--gold);color:var(--paper)}
+}
+.memories {display:grid}
+.memories>span {grid-area:1/1}
+.memories>span[aria-hidden=true] {visibility:hidden}
+#rink {clear:both}
+.ice {position:relative;text-align:center;overflow:hidden;container-type:inline-size}
+.ice svg {display:block;width:100%}
+.board {
+ position:absolute;
+ top:5%;
+ left:50%;
+ transform:translateX(-50%);
+ display:grid;
+ justify-items:center;
+ gap:6px;
+ color:var(--gold);
+ font:var(--pixel);
+ font-size:clamp(17px,2.1vw,25px);
+ white-space:nowrap;
+ padding:5px 12px 10px;
+ background:var(--paper);
+ box-shadow:0 3px #34477b;
+}
+.shoot {
+ font:var(--pixel);
+ font-size:18px;
+ padding:6px;
+ min-width:130px;
+ min-height:44px;
+ border:3px outset #fff;
+ background:#e8e7fb;
+ color:#090e36;
+}
+.shoot:hover,.shoot:focus-visible {background:var(--gold);color:#090e36;outline-offset:2px}
+.shoot:active,.shoot[aria-disabled=true] {border-style:inset}
+.burst,.trail,.confetti,.lamp {opacity:0}
+.ice[data-scene="2"] .lamp {opacity:1}
+.ice[data-scene="2"] .puck {transform:translate(148px,-1px)}
+@media(max-width:850px){
+ :root:has(.rewind[aria-expanded=true]) .portrait {width:19%}
+ .ice {padding-top:18px}
+ .board {top:0}
+}
+@media(max-width:620px){
+ :root:has(.rewind[aria-expanded=true]) {
+  & .intro {margin:16px 0 26px}
+  & .intro h1 {font-size:clamp(37px,11vw,56px);line-height:1}
+  & .intro p {margin-top:18px}
+  & .portrait {width:22%;margin:4px 10px 20px 16px}
+  & .entry {grid-template-columns:1fr;padding-block:14px}
+  & .entry-title {font-size:19px}
+  & .bar h2 {font-size:18px}
+ }
+ .ice {margin-inline:-21px;padding-top:clamp(8px,84px - 11vw,49px)}
+ .ice svg {width:130%;margin-left:-15%}
+ .board {font-size:16px;padding:4px 8px 7px;gap:4px}
+ .shoot {font-size:16px;min-width:110px}
+}
+@media(prefers-reduced-motion:no-preference){
+ /* A named HTML box can receive the portrait badge even in browsers that
+    cannot snapshot a path inside the rink SVG. */
+ .jersey,.landing {view-transition-name:jersey}
+ .landing {position:absolute;width:7%;aspect-ratio:8/7;bottom:5.8cqw;left:18%;pointer-events:none}
+ @media(max-width:620px){
+  .landing {width:9%;bottom:8vw;left:8.5%}
+ }
+ :root:has(.ice)::view-transition-old(jersey) {animation:handoff .74s linear both}
+ @keyframes handoff {0%,75% {opacity:1} to {opacity:0}}
+ .intro h1 {view-transition-name:signature}
+ ::view-transition-group(jersey) {animation-duration:.74s;animation-timing-function:cubic-bezier(.45,0,.25,1)}
+ :root:has(.ice)::view-transition-new(root) {animation:reveal .44s steps(14) both}
+ @keyframes reveal {
+  from {clip-path:inset(0 0 100%)}
+  to {clip-path:inset(0)}
+ }
+ .snow {animation:drift 4s linear forwards}
+ @keyframes drift {to {transform:translateY(32px)}}
+ .torso {transform-box:fill-box;transform-origin:10px 27px}
+ .stick {transform-box:fill-box;transform-origin:1px 1px}
+ .firing .torso {animation:lean .56s ease-in-out}
+ @keyframes lean {
+  16% {transform:rotate(-8deg)}
+  32% {transform:rotate(0)}
+  58% {transform:rotate(9deg)}
+ }
+ .firing .stick {animation:swing .56s ease-in-out}
+ @keyframes swing {
+  16% {transform:rotate(36deg)}
+  32% {transform:rotate(0)}
+  58% {transform:rotate(-52deg)}
+ }
+ .arriving[data-scene="2"] .skater {animation:celebrate .54s .32s both}
+ @keyframes celebrate {
+  from {transform:translateY(0);animation-timing-function:ease-out}
+  50% {transform:translateY(-7px);animation-timing-function:ease-in}
+  to {transform:translateY(0)}
+ }
+ .arriving[data-scene="2"] .stick {animation:salute .75s .2s ease-in-out}
+ @keyframes salute {45%,60% {transform:rotate(-105deg)}}
+ .firing .puck {animation:slapshot .65s .18s linear both}
+ .firing .trail {animation:streak .38s .18s linear}
+ @keyframes slapshot {
+  0% {transform:translate(0,0)}
+  32% {transform:translate(82px,-13px)}
+  59% {transform:translate(154px,-11px);opacity:1}
+  80% {transform:translate(148px,0);opacity:0}
+  81% {transform:translate(0,0);opacity:0}
+  100% {opacity:1}
+ }
+ @keyframes streak {0%,100% {opacity:0} 35%,83% {opacity:1}}
+ .firing[data-scene="2"] .puck {animation:none}
+ .arriving .lamp {animation:goal-light .85s ease-out}
+ @keyframes goal-light {0%,75% {opacity:1;filter:drop-shadow(0 0 4px #ff4455)}}
+ .arriving .net {transform-origin:242px 48px;animation:rattle .32s ease-out}
+ @keyframes rattle {25% {transform:skewX(-11deg)} 65% {transform:skewX(4deg)}}
+ .arriving .burst {animation:flash .65s steps(7)}
+ @keyframes flash {from {opacity:1} to {transform:translateY(-13px);opacity:0}}
+ .arriving .scene+.scene {animation:sweep .76s cubic-bezier(.25,.55,.3,1) both}
+ @keyframes sweep {
+  from {clip-path:circle(0 at 80% 75%)}
+  to {clip-path:circle(110% at 80% 75%)}
+ }
+ .arriving .fans {animation:cheer .42s var(--wave) steps(6)}
+ @keyframes cheer {45% {transform:translateY(-6px)}}
+ :root:has(.ice[data-scene="2"].arriving) body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,#ff365645);
+  animation:arena 1s ease-out both;
+ }
+ @keyframes arena {from,to {opacity:0} 25% {opacity:1}}
+ .arriving .beam {transform-origin:160px -21px;animation:lights 1s ease-out}
+ @keyframes lights {from {transform:scaleX(1.45)} 50% {opacity:.4}}
+ .ice .confetti {animation:fall .8s var(--delay) steps(20)}
+ @keyframes fall {
+  10%,65% {opacity:1}
+  to {opacity:0;transform:translate(9px,56px)}
+ }
+ .arriving .board span {animation:score .42s steps(5)}
+ @keyframes score {from {transform:translateY(-6px);color:white}}
+ .memories>span[aria-hidden=false] {animation:read-in .28s ease-out}
+ @keyframes read-in {from {opacity:0;transform:translateY(4px)}}
+}

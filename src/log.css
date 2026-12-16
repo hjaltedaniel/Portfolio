@@ -1,0 +1,16 @@
+.squat {max-width:380px;margin:auto;text-align:center;font-variant-numeric:tabular-nums}
+.squat-ledger {display:grid;grid-template-columns:55% 45%;align-items:center;font-size:14px}
+.squat-ledger strong {display:block;font:var(--display);font-size:30px}
+.squat .squat-ledger button.squat-film {position:relative;background:transparent;border:0;padding:0;overflow:hidden;height:190px}
+.squat-film video {display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:contrast(1.13)}
+.squat-film svg {position:absolute;width:30px;bottom:10px;left:2px}
+.squat-film:hover circle {fill:var(--red)}
+.squat-chart {height:86px;display:flex;align-items:end;justify-content:space-evenly;border-bottom:1px solid;max-width:140px;margin:auto;font-size:12px}
+.squat-chart svg {display:block;margin:2px auto 0;color:var(--muted)}
+.squat-chart div:last-child svg {color:var(--red);animation:log-weight .35s ease-out;transform-origin:bottom}
+@keyframes log-weight {from{transform:scaleY(0)}}
+.squat-step {display:flex;align-items:center;justify-content:space-between;margin:12px auto;width:min(100%,230px)}
+.squat .squat-step button {width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;line-height:1}
+.squat-step output {font-size:26px;letter-spacing:-.04em}
+.squat button.primary {width:min(100%,230px)}
+.logged {min-height:1.55em;margin-top:6px;color:#245942;font-size:14px}
