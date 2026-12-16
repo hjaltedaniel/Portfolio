@@ -70,8 +70,10 @@ function Viewer({copy,links,stories}){
   const entering=!dialog.open;
   setCurrent(link);
   if(!link){
+   if(!dialog.open)return;
    dialog.close();
    opener?.focus({preventScroll:true});
+   opener=null;
    return;
   }
   const article=document.getElementById(link.hash.slice(1));
@@ -83,6 +85,7 @@ function Viewer({copy,links,stories}){
   heading.replaceChildren(link.querySelector('.plate').cloneNode(true),
    `${String(visible.indexOf(link)+1).padStart(2,'0')} / ${visible.length}　${link.querySelector('strong').textContent}`);
   if(entering)dialog.showModal();
+  if(movingFocus)heading.focus({preventScroll:true});
   dialog.scrollTop=0;
   if(motion()){
    const source=link.getBoundingClientRect(),box=dialog.getBoundingClientRect();
@@ -92,13 +95,17 @@ function Viewer({copy,links,stories}){
   }
   const root=article.querySelector('[data-demo]');
   if(root && !root.hasChildNodes() && Object.hasOwn(demos,article.id)){
-   const {default:Demo}=await demos[article.id]();
+   // The Markdown story remains usable if the optional module cannot load.
+   const Demo=await demos[article.id]().then(module=>module.default,()=>null);
    if(current()!==link || root.hasChildNodes())return;
-   const demo=JSON.parse(root.dataset.copy);
-   render(()=><>
-    <strong>{demo.label}</strong>
-    <Demo copy={demo} active={current()===link}/>
-   </>,root);
+   root.hidden=!Demo;
+   if(Demo){
+    const demo=JSON.parse(root.dataset.copy);
+    render(()=><>
+     <strong>{demo.label}</strong>
+     <Demo copy={demo} active={current()===link}/>
+    </>,root);
+   }
   }
   // WebKit can clear focus while the next demo's stylesheet loads.
   if(movingFocus && (document.activeElement===previousFocus || !dialog.contains(document.activeElement))){

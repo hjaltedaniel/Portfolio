@@ -4,6 +4,15 @@ import matter from 'gray-matter';
 export const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const xml=escape;
 const date=value=>value instanceof Date?value.toISOString().slice(0,10):String(value||'');
+export function checkIllustration(project,siteUrl){
+ if(!project.illustration)return;
+ const url=new URL(project.illustration,new URL('/tinkerings/',siteUrl));
+ if(url.origin!==new URL(siteUrl).origin)return;
+ const file=path.join('public',decodeURIComponent(url.pathname));
+ if(!fs.statSync(file,{throwIfNoEntry:false})?.isFile()){
+  throw Error(`Missing illustration for ${project.id}: ${project.illustration}`);
+ }
+}
 export function readContent(drafts=false){
  const site=matter(fs.readFileSync('content/site.md','utf8')).data;
  const read=dir=>fs.readdirSync(dir).filter(f=>f.endsWith('.md')&&!f.startsWith('_')).map(f=>{
@@ -13,6 +22,7 @@ export function readContent(drafts=false){
  const pages=read('content/pages');
  const projects=read('content/tinkerings');
  for(const project of projects){
+  checkIllustration(project,site.url);
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.id)||['main','new-window','project-list','tyre'].includes(project.id)||!project.name||!project.title||!project.body.trim())throw Error('Invalid project: '+project.id);
  }
  projects.sort((a,b)=>(a.order??Infinity)-(b.order??Infinity)||a.id.localeCompare(b.id));

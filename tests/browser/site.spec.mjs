@@ -78,11 +78,47 @@ test('project IDs stay separate from home mounts and Markdown survives escaping'
  await useProjects(page,[{...map,id:'clock'},{...map,id:'takeover'}]);
  await page.goto('/tinkerings/#clock');
  await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.locator('dialog header img.plate')).toHaveJSProperty('complete',true);
+ expect(await page.locator('dialog header img.plate').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  await expect(page.locator('#clock time')).toHaveCount(0);
  await expect(page.locator('#clock h2')).toHaveText(map.title);
  await expect(page.locator('#clock a')).toHaveAttribute('href','https://example.org/?a=b&c=d');
  await page.keyboard.press('ArrowRight');
  await expect(page.locator('#takeover h2')).toBeVisible();
+});
+
+test('a failed demo leaves the story and keyboard navigation usable',async({page})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await useProjects(page,['village','weights'].map(id=>collection.projects.find(p=>p.id===id)));
+ await page.route('**/assets/Log-*.js',route=>route.abort());
+ await page.goto('/tinkerings/#village');
+ await page.locator('.renewal button:visible').first().focus();
+ await page.keyboard.press('ArrowRight');
+ await expect(page.locator('#weights .prose')).toBeVisible();
+ await expect(page.locator('#weights [data-demo]')).toBeHidden();
+ await expect(page.locator('dialog :focus')).toHaveCount(1);
+ await page.keyboard.press('ArrowLeft');
+ await expect(page.locator('#village .membership')).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('skip to content does not refocus a previously dismissed project',async({page})=>{
+ await page.goto('/tinkerings/');
+ const link=page.locator('.collection a[href="#village"][aria-haspopup]');
+ await link.click();
+ await page.keyboard.press('Escape');
+ await expect(link).toBeFocused();
+ await page.locator('.skip').focus();
+ await page.evaluate(()=>{
+  window.skipNavigation=new Promise(resolve=>window.addEventListener('hashchange',()=>resolve(),{once:true}));
+ });
+ await page.keyboard.press('Enter');
+ await page.evaluate(()=>window.skipNavigation);
+ await expect(page).toHaveURL(/#main$/);
+ await expect(link).not.toBeFocused();
+ await page.keyboard.press('Tab');
+ await expect(page.getByRole('searchbox')).toBeFocused();
 });
 
 test('search finds story terms and keeps navigation in scope',async({page})=>{
@@ -173,6 +209,10 @@ test.describe('published collection without JavaScript',()=>{
   await page.goto('/tinkerings/');
   for(const project of collection.projects){
    await page.locator(`.collection a[href="#${project.id}"]`).click();
+   if(project.illustration){
+    const image=page.locator(`.collection a[href="#${project.id}"] img.plate`);
+    await expect.poll(()=>image.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+   }
    const story=page.locator(`article[id="${project.id}"]`);
    await expect(story.locator(':scope > h2')).toBeInViewport();
    await expect(story.locator(':scope > h2')).toHaveText(project.title);

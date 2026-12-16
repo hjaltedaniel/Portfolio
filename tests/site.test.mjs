@@ -2,9 +2,57 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { readContent,sitemap,rss } from '../src/site.mjs';
+import { parse } from 'parse5';
+import { readContent,sitemap,rss,checkIllustration } from '../src/site.mjs';
 import { renderPage } from '../output/ssr/render.js';
 const data=readContent();
+
+function* elements(node){
+ if(node.tagName)yield node;
+ for(const child of node.childNodes||[])yield* elements(child);
+}
+const attr=(node,name)=>node.attrs.find(a=>a.name===name)?.value;
+const ids=new Map();
+function checkReferences(html,slug){
+ const base=new URL(slug,data.site.url);
+ for(const node of elements(parse(html))){
+  const script=node.tagName==='script';
+  const stylesheet=node.tagName==='link' && attr(node,'rel')==='stylesheet';
+  if(!script && !stylesheet && !['a','link'].includes(node.tagName))continue;
+  const href=attr(node,script?'src':'href');
+  if(!href)continue;
+  if(script || stylesheet)assert.doesNotMatch(href,/umbraco\.io|Overtal|vue|fontawesome/i);
+  const url=new URL(href,base);
+  if(url.origin!==base.origin)continue;
+  const file='dist'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':'');
+  assert.ok(fs.statSync(file,{throwIfNoEntry:false})?.isFile(),slug+' → '+href);
+  if(!url.hash || !file.endsWith('.html'))continue;
+  if(!ids.has(file)){
+   const doc=parse(fs.readFileSync(file,'utf8'));
+   ids.set(file,new Set([...elements(doc)].map(el=>attr(el,'id'))));
+  }
+  assert.ok(ids.get(file).has(decodeURIComponent(url.hash.slice(1))),slug+' → '+href);
+ }
+}
+
+test('article links resolve query strings and fragments against the destination',()=>{
+ const slug='/blog/my-energy-data/';
+ checkReferences('<a href="/tinkerings/?via=blog#village">Village</a>',slug);
+ assert.throws(()=>checkReferences('<a href="/tinkerings/#missing-project">Missing</a>',slug),/missing-project/);
+});
+
+test('legacy dependency checks allow project names and editorial references',()=>{
+ checkReferences('<article id="vue-map">Vue <a href="https://vuejs.org/">Docs</a></article>','/tinkerings/');
+ assert.throws(()=>checkReferences('<script src="https://example.org/vue.js"></script>','/'),/vue.js/);
+ assert.throws(()=>checkReferences('<link rel="stylesheet" href="https://example.org/fontawesome.css">','/'),/fontawesome.css/);
+});
+
+test('local project illustrations must resolve to files',()=>{
+ const check=illustration=>checkIllustration({id:'map',illustration},data.site.url);
+ check('/favicon.svg?v=2');
+ assert.throws(()=>check('/illustrations/missing-map.svg'),/Missing illustration for map/);
+ assert.throws(()=>check('/illustrations/'),/Missing illustration for map/);
+});
 test('production excludes drafts from all distribution surfaces',()=>{
  const drafts=readContent(true).posts.filter(p=>!p.published);assert.ok(drafts.length > 0);assert.ok(data.posts.every(p=>p.published));
  for(const draft of drafts){assert.ok(!fs.existsSync('dist'+draft.slug+'index.html'));assert.ok(!sitemap(data).includes(draft.slug));assert.ok(!rss(data).includes(draft.slug));for(const page of data.pages)assert.ok(!renderPage(page,data).includes(draft.slug));}
@@ -19,8 +67,7 @@ test('public pages have metadata, correct contacts and valid internal links',()=
  for(const page of data.pages){
   const html=fs.readFileSync('dist'+page.slug+'index.html','utf8');
   assert.match(html,/<html lang="en">/);assert.ok(html.includes('href="https://hjaltedaniel.io'+page.slug+'"'));assert.match(html,/og:image/);assert.match(html,/mailto:hej@hjaltedaniel.io/);assert.match(html,/tel:\+4521267851/);
-  for(const match of html.matchAll(/href="(\/[^"#?]*)/g)){const href=match[1];assert.ok(fs.existsSync('dist'+href+(href.endsWith('/')?'index.html':'')),page.slug+' → '+href);}
-  assert.doesNotMatch(html,/umbraco\.io|Overtal|vue|fontawesome/i);
+  checkReferences(html,page.slug);
  }
  assert.ok(fs.existsSync('dist/404.html'));assert.match(fs.readFileSync('dist/404.html','utf8'),/noindex/);
 });
@@ -49,10 +96,7 @@ test('Solid renders selected essays, the complete index and linked article journ
   const html=fs.readFileSync('dist'+post.slug+'index.html','utf8');
   assert.ok(html.includes('href="/about/">'+data.site.fullName));
   if(post.next)assert.ok(html.includes('href="/blog/'+post.next+'/"'));
-  for(const [,href] of html.matchAll(/href="([/#][^"]*)"/g)){
-   if(href.startsWith('#'))assert.ok(html.includes('id="'+href.slice(1)+'"'),href);
-   else assert.ok(fs.existsSync('dist'+href+(href.endsWith('/')?'index.html':'')),href);
-  }
+  checkReferences(html,post.slug);
   assert.ok(rss(data).includes(post.slug));
   assert.ok(sitemap(data).includes(post.slug));
  }

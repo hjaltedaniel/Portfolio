@@ -33,17 +33,17 @@ html:has(.tinkerings dialog[open]) {overflow:hidden}
 .tinkerings dialog header {gap:10px;margin:16px 0;color:var(--red);font-size:15px}
 .tinkerings dialog header .plate {width:60px;margin:0}
 dialog .project-stories article {margin:0 auto;scroll-margin-top:160px}
-dialog .project-stories article:not([hidden]):has([data-demo]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 5%;max-width:none}
+dialog .project-stories article:not([hidden]):has([data-demo]:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 5%;max-width:none}
 dialog [data-demo] {grid-row:1/3;align-self:center}
 dialog [data-demo]:empty {min-height:320px}
 dialog .project-stories h2 {margin:0}
-dialog article:not(:has([data-demo])) h2 {margin-bottom:20px}
+dialog article:not(:has([data-demo]:not([hidden]))) h2 {margin-bottom:20px}
 dialog .project-stories .prose {font-size:16px}
 @media(max-width:850px){
  .tools label {margin-right:auto}
  .tinkerings dialog section {padding:0 20px 24px}
  .tinkerings dialog header {margin:10px 0}
- dialog .project-stories article:not([hidden]):has([data-demo]) {display:block;max-width:520px}
+ dialog .project-stories article:not([hidden]):has([data-demo]:not([hidden])) {display:block;max-width:520px}
  dialog [data-demo] {margin-block:12px}
 }
 @media(max-width:620px){
