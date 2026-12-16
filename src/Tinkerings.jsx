@@ -109,10 +109,14 @@ function Viewer({copy,links,stories}){
     </>,root);
    }
   }
-  // WebKit can clear focus while the next demo's stylesheet loads.
-  if(movingFocus && (document.activeElement===previousFocus || !dialog.contains(document.activeElement))){
-   heading.focus({preventScroll:true});
-  }
+  // WebKit can clear focus as it lays out the new story after a stylesheet failure.
+  if(movingFocus)requestAnimationFrame(()=>{
+   if(current()!==link || !dialog.open)return;
+   const focused=document.activeElement;
+   if(focused===previousFocus || focused===dialog || !dialog.contains(focused)){
+    heading.focus({preventScroll:true});
+   }
+  });
  }
  function sync(){
   let hash;
