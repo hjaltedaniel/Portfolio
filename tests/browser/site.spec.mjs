@@ -93,6 +93,7 @@ test('family draw stays consistent and keyboard navigation survives switching de
  await expect(page.locator('dialog :focus')).toHaveCount(1);
  await page.keyboard.press('ArrowRight');
  await expect(slip).toBeVisible();
+ await expect(page.locator('dialog :focus')).toHaveCount(1);
 });
 
 test('all project stories are readable without JavaScript',async({browser,baseURL})=>{

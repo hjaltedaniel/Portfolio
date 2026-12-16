@@ -17,10 +17,16 @@ function Icon({path}){
 function Tools({copy,links,picker}){
  const [list,setList]=createSignal(false);
  const [empty,setEmpty]=createSignal(false);
+ const entries=links.map(link=>{
+  const story=document.getElementById(link.hash.slice(1));
+  const demo=story.querySelector('[data-demo]');
+  const label=demo?JSON.parse(demo.dataset.copy).label:'';
+  return {link,text:[link.querySelector('strong').textContent,story.textContent,label].join(' ').toLowerCase()};
+ });
  let input;
  function search(){
   const query=input.value.toLowerCase().trim();
-  for(const link of links)link.hidden=!link.querySelector('strong').textContent.toLowerCase().includes(query);
+  for(const {link,text} of entries)link.hidden=!text.includes(query);
   setEmpty(links.every(link=>link.hidden));
  }
  function layout(rows){
@@ -58,6 +64,7 @@ function Tools({copy,links,picker}){
 
 function Viewer({copy,links,stories}){
  const [current,setCurrent]=createSignal(null);
+ const [items,setItems]=createSignal(links);
  let dialog,heading,opener;
  async function show(link){
   const entering=!dialog.open;
@@ -68,9 +75,13 @@ function Viewer({copy,links,stories}){
    return;
   }
   const article=document.getElementById(link.hash.slice(1));
+  const visible=link.hidden?links:links.filter(item=>!item.hidden);
+  setItems(visible);
+  const previousFocus=document.activeElement;
+  const movingFocus=stories.contains(previousFocus);
   for(const story of stories.children)story.hidden=story!==article;
   heading.replaceChildren(link.querySelector('.plate').cloneNode(true),
-   `${link.querySelector('small').textContent} / ${links.length}　${link.querySelector('strong').textContent}`);
+   `${String(visible.indexOf(link)+1).padStart(2,'0')} / ${visible.length}　${link.querySelector('strong').textContent}`);
   if(entering)dialog.showModal();
   dialog.scrollTop=0;
   if(motion()){
@@ -80,14 +91,19 @@ function Viewer({copy,links,stories}){
     {duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
   const root=article.querySelector('[data-demo]');
-  if(!root || root.hasChildNodes() || !Object.hasOwn(demos,article.id))return;
-  const {default:Demo}=await demos[article.id]();
-  if(current()!==link || root.hasChildNodes())return;
-  const demo=JSON.parse(root.dataset.copy);
-  render(()=><>
-   <strong>{demo.label}</strong>
-   <Demo copy={demo} active={current()===link}/>
-  </>,root);
+  if(root && !root.hasChildNodes() && Object.hasOwn(demos,article.id)){
+   const {default:Demo}=await demos[article.id]();
+   if(current()!==link || root.hasChildNodes())return;
+   const demo=JSON.parse(root.dataset.copy);
+   render(()=><>
+    <strong>{demo.label}</strong>
+    <Demo copy={demo} active={current()===link}/>
+   </>,root);
+  }
+  // WebKit can clear focus while the next demo's stylesheet loads.
+  if(movingFocus && (document.activeElement===previousFocus || !dialog.contains(document.activeElement))){
+   heading.focus({preventScroll:true});
+  }
  }
  function sync(){
   show(links.find(link=>link.hash===location.hash));
@@ -100,9 +116,9 @@ function Viewer({copy,links,stories}){
   }
  }
  function step(delta){
-  const visible=links.filter(link=>!link.hidden);
-  const items=visible.length>1 && visible.includes(current())?visible:links;
-  const next=items[(items.indexOf(current())+delta+items.length)%items.length];
+  const visible=items();
+  if(visible.length<2)return;
+  const next=visible[(visible.indexOf(current())+delta+visible.length)%visible.length];
   history.replaceState(history.state,'',next.hash);
   show(next);
  }
@@ -138,16 +154,20 @@ function Viewer({copy,links,stories}){
  return <dialog ref={dialog} aria-label={current()?.querySelector('strong').textContent} onCancel={e=>{e.preventDefault();close();}}
   onClick={e=>{if(e.target===dialog)close();}}
   onKeyDown={e=>{
-   if(e.key==='ArrowRight')step(1);
-   if(e.key==='ArrowLeft')step(-1);
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    step(e.key==='ArrowRight'?1:-1);
+   }
   }}>
   <section>
    <div class="controls">
     <button onClick={close}><Icon path="M5 5l14 14m0-14L5 19"/>{copy.close}</button>
-    <button aria-label={copy.previous} onClick={()=>step(-1)}><Icon path="M19 12H5m7-7-7 7 7 7"/></button>
-    <button aria-label={copy.next} onClick={()=>step(1)}><Icon path="M5 12h14m-7-7 7 7-7 7"/></button>
+    <Show when={items().length>1}>
+     <button aria-label={copy.previous} onClick={()=>step(-1)}><Icon path="M19 12H5m7-7-7 7 7 7"/></button>
+     <button aria-label={copy.next} onClick={()=>step(1)}><Icon path="M5 12h14m-7-7 7 7-7 7"/></button>
+    </Show>
    </div>
-   <header ref={heading} aria-live="polite"></header>
+   <header ref={heading} tabindex="-1" aria-live="polite"></header>
    {stories}
   </section>
  </dialog>;
