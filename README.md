@@ -22,6 +22,15 @@ npm run preview
 
 Vite compiles the browser entry and the Solid server renderer separately. The renderer in `output/ssr/` generates static HTML in `dist/`. The clock, optional childhood takeover and energy example use client-side Solid. All navigation and articles work without JavaScript. Run the build before the tests since they import the compiled renderer.
 
+Before merging, install the test browsers once after `npm ci` and run the complete checks.
+
+```sh
+npx playwright install --only-shell chromium webkit
+npm run check
+```
+
+GitHub Actions runs the same build, Node tests and browser checks for pull requests to `master`. To repeat only the browser checks against the latest build, use `npm run test:browser`. Playwright starts its own preview on port 4179 and saves failure traces under `output/playwright-results/`. The suite covers desktop Chromium, phone-sized WebKit and narrow WebKit with reduced motion.
+
 The production build excludes drafts. Netlify supplies the actual 404 status using `404.html`. Vite's preview server isn't the reference for Netlify routing or headers.
 
 ## Editing and publishing
