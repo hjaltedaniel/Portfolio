@@ -23,12 +23,12 @@ function Clock(){
  </time>;
 }
 
-const clock=document.getElementById('clock');
+const clock=document.querySelector('[data-clock]');
 if(clock)render(Clock,clock);
-const takeover=document.getElementById('takeover');
+const takeover=document.querySelector('[data-takeover]');
 if(takeover){
  const {Takeover}=await import('./Takeover.jsx');
- render(()=><Takeover copy={JSON.parse(takeover.dataset.copy)}/>,takeover);
+ render(()=><Takeover copy={JSON.parse(takeover.dataset.takeover)}/>,takeover);
 }
 
 const example=document.querySelector('[data-example]');

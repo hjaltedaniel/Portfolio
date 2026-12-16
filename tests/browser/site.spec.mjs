@@ -1,4 +1,25 @@
 import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+import {marked} from 'marked';
+import {readContent} from '../../src/site.mjs';
+import {renderPage} from '../../output/ssr/render.js';
+
+const data=readContent();
+const collection=data.pages.find(p=>p.slug==='/tinkerings/');
+
+// Render controlled projects with the same client bundle as the published collection.
+async function useProjects(page,projects){
+ const html=fs.readFileSync('dist/tinkerings/index.html','utf8');
+ const assets={
+  js:html.match(/<script type="module" src="([^"]+)"/)[1],
+  css:[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1])
+ };
+ const body=renderPage({...collection,projects},data,assets);
+ await page.route('**/tinkerings/',route=>route.fulfill({contentType:'text/html',body}));
+}
+
+const map={id:'bike-map',name:'Bike map',title:'Rain & shine?',illustration:'/favicon.svg',
+ body:'A trailer route. [Read more](https://example.org/?a=b&c=d)'};
 
 test('both shots, replay and Escape keep writing accessible',async({page})=>{
  await page.goto('/');
@@ -37,22 +58,69 @@ test('homepage deep link opens a usable log and closes to the gallery',async({pa
  await expect(dialog).toBeHidden();
 });
 
+for(const count of [5,24]){
+ test(`list stacks all ${count} projects and switches back to gallery`,async({page})=>{
+  const extra=Array.from({length:count-1},(_,i)=>({id:'extra-'+i,name:'Project '+i,title:'Question '+i,body:'Story'}));
+  await useProjects(page,[map,...extra]);
+  await page.goto('/tinkerings/');
+  await page.getByRole('button',{name:'List',exact:true}).click();
+  const links=page.locator('.collection a');
+  await expect(links).toHaveCount(count);
+  await expect.poll(()=>links.evaluateAll(items=>items.every((a,i)=>
+   a.scrollWidth<=a.clientWidth+1 && (!i || a.getBoundingClientRect().top>=items[i-1].getBoundingClientRect().bottom)
+  ))).toBe(true);
+  await page.getByRole('button',{name:'Gallery',exact:true}).click();
+  expect(await links.evaluateAll(items=>items[0].offsetTop===items[1].offsetTop)).toBe(true);
+ });
+}
+
+test('project IDs stay separate from home mounts and Markdown survives escaping',async({page})=>{
+ await useProjects(page,[{...map,id:'clock'},{...map,id:'takeover'}]);
+ await page.goto('/tinkerings/#clock');
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.locator('#clock time')).toHaveCount(0);
+ await expect(page.locator('#clock h2')).toHaveText(map.title);
+ await expect(page.locator('#clock a')).toHaveAttribute('href','https://example.org/?a=b&c=d');
+ await page.keyboard.press('ArrowRight');
+ await expect(page.locator('#takeover h2')).toBeVisible();
+});
+
 test('search finds story terms and keeps navigation in scope',async({page})=>{
+ await useProjects(page,[map,{id:'book',name:'Reading',title:'What next?',body:'A book'},
+  {id:'film',name:'Film',title:'A trailer',body:'A short film'}]);
  await page.goto('/tinkerings/');
  const search=page.getByRole('searchbox');
  const matches=page.locator('.collection a:visible');
  await search.fill('no-such-project');
  await page.getByRole('button',{name:'Clear search'}).click();
  await page.getByRole('button',{name:'List',exact:true}).click();
- for(const [term,id] of [['Rytme','weights'],['trailer','village'],['5772.dk','village']]){
-  await search.fill(term);
-  await expect(matches).toHaveCount(1);
-  await expect(matches).toHaveAttribute('href','#'+id);
- }
+ await search.fill('trailer');
+ await expect(matches).toHaveCount(2);
+ await matches.first().click();
+ await page.keyboard.press('ArrowRight');
+ await expect(page).toHaveURL(/#film$/);
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('dialog')).toBeHidden();
+ await search.fill('route');
+ await expect(matches).toHaveCount(1);
  await matches.click();
  await expect(page.getByRole('button',{name:'Next project'})).toBeHidden();
  await page.keyboard.press('ArrowRight');
- await expect(page).toHaveURL(/#village$/);
+ await expect(page).toHaveURL(/#bike-map$/);
+});
+
+test('modified arrow shortcuts are left to the browser',async({page})=>{
+ await useProjects(page,[map,{...map,id:'another'}]);
+ await page.goto('/tinkerings/#bike-map');
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toBeVisible();
+ for(const modifier of ['altKey','ctrlKey','metaKey','shiftKey']){
+  const allowed=await dialog.evaluate((el,modifier)=>el.dispatchEvent(new KeyboardEvent('keydown',{
+   key:'ArrowLeft',bubbles:true,cancelable:true,[modifier]:true
+  })),modifier);
+  expect(allowed).toBe(true);
+  await expect(page).toHaveURL(/#bike-map$/);
+ }
 });
 
 test('village renewal changes the outcome and Back returns to the opener',async({page})=>{
@@ -80,29 +148,39 @@ test('the quiz waits for the reveal and resets without requiring audio',async({p
 });
 
 test('family draw stays consistent and keyboard navigation survives switching demos',async({page})=>{
+ const gift=collection.projects.find(project=>project.id==='gift');
+ const village=collection.projects.find(project=>project.id==='village');
+ await useProjects(page,[village,{...gift,demo:{...gift.demo,names:['Ada','Lin','Sam']}}]);
  await page.goto('/tinkerings/#gift');
- await page.getByRole('button',{name:'Alma'}).click();
+ await page.getByRole('button',{name:'Ada'}).click();
  const slip=page.locator('.santa-slip strong');
- await expect(slip).toHaveText(/^(Erik|Freja|Hugo)$/);
+ await expect(slip).toHaveText(/^(Lin|Sam)$/);
  const recipient=await slip.innerText();
- await page.getByRole('button',{name:'Fold it back up'}).click();
- await page.getByRole('button',{name:/Open Alma/}).click();
+ await page.getByRole('button',{name:gift.demo.hide}).click();
+ await page.locator('.reopen').click();
  await expect(slip).toHaveText(recipient);
  await page.keyboard.press('ArrowLeft');
- await expect(page.getByRole('dialog',{name:'Village'})).toBeVisible();
+ await expect(page.getByRole('dialog',{name:village.name})).toBeVisible();
  await expect(page.locator('dialog :focus')).toHaveCount(1);
  await page.keyboard.press('ArrowRight');
  await expect(slip).toBeVisible();
  await expect(page.locator('dialog :focus')).toHaveCount(1);
 });
 
-test('all project stories are readable without JavaScript',async({browser,baseURL})=>{
- const page=await browser.newPage({javaScriptEnabled:false,baseURL});
- await page.goto('/tinkerings/');
- for(const id of ['record','weights','village','gift']){
-  await page.locator('.collection a[href="#'+id+'"]').click();
-  await expect(page.locator('#'+id+' h2')).toBeInViewport();
-  await expect(page.locator('#'+id+' a[target="_blank"]')).toBeVisible();
- }
- await page.close();
+test.describe('published collection without JavaScript',()=>{
+ test.use({javaScriptEnabled:false});
+ test('each project links to its story and preserves Markdown links',async({page})=>{
+  await page.goto('/tinkerings/');
+  for(const project of collection.projects){
+   await page.locator(`.collection a[href="#${project.id}"]`).click();
+   const story=page.locator(`article[id="${project.id}"]`);
+   await expect(story.locator(':scope > h2')).toBeInViewport();
+   await expect(story.locator(':scope > h2')).toHaveText(project.title);
+   const expected=await page.evaluate(html=>{
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    return [...doc.links].map(a=>a.getAttribute('href'));
+   },marked.parse(project.body));
+   expect(await story.locator('a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))).toEqual(expected);
+  }
+ });
 });

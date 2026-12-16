@@ -39,7 +39,7 @@ function Home({page,site,posts}){
    <h1>{page.heading}</h1>
    <p>
     <span class="grown-up">{page.opening} </span>
-    <span id="takeover" data-copy={JSON.stringify(page.takeover)}></span>
+    <span data-takeover={JSON.stringify(page.takeover)}></span>
     <span class="grown-up" innerHTML={marked.parseInline(page.body.trim())}/>
    </p>
    <div id="rink"></div>
@@ -130,7 +130,7 @@ export function Site({page,data}){
  return <>
   <a class="skip" href="#main">{site.skip}</a>
   <header class="mast">
-   {home ? <div class="place"><span id="clock"></span>{site.location}</div> : <a class="brand" href="/">{site.name}</a>}
+   {home ? <div class="place"><span data-clock=""></span>{site.location}</div> : <a class="brand" href="/">{site.name}</a>}
    <nav aria-label={site.navLabel}>{site.nav.map(item=><a href={item.href} aria-current={page.slug===item.href?'page':undefined}>{item.label}</a>)}</nav>
   </header>
   <main id="main">

@@ -154,6 +154,7 @@ function Viewer({copy,links,stories}){
  return <dialog ref={dialog} aria-label={current()?.querySelector('strong').textContent} onCancel={e=>{e.preventDefault();close();}}
   onClick={e=>{if(e.target===dialog)close();}}
   onKeyDown={e=>{
+   if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)return;
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();
     step(e.key==='ArrowRight'?1:-1);

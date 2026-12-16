@@ -51,7 +51,7 @@ The `selected` list in `content/pages/home.md` sets the homepage order by articl
 
 Copy `content/tinkerings/_template.md` to a lowercase hyphenated filename like `bike-map.md`. The filename becomes the permanent link `/tinkerings/#bike-map`. Files starting with an underscore stay out of the build. Set a short picker name, a question for the title and the story with a normal Markdown link. External web links open separately.
 
-Lower `order` values come first. Unnumbered projects follow in filename order. Gallery and list views use the same files. Search matches the short name. The gallery switches to a denser layout at five projects. Each story works without JavaScript.
+Lower `order` values come first. Unnumbered projects follow in filename order. Gallery and list views use the same files. Search matches the short name, question, story and demo label. The gallery switches to a denser layout at five projects. Each story works without JavaScript.
 
 A new project gets a numbered notebook. To use your own artwork, put an image in `public/illustrations/` and add `illustration: /illustrations/bike-map.svg` to the front matter. The illustration fits a 5:4 area. The four animated originals are in `src/ProjectArt.jsx`.
 
