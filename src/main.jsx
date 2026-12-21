@@ -2,6 +2,7 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/dm-serif-display/latin-400-italic.css';
 import './style.css';
+import { showDialog } from './dialog.js';
 import { createSignal, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
 
@@ -25,6 +26,32 @@ function Clock(){
 
 const clock=document.querySelector('[data-clock]');
 if(clock)render(Clock,clock);
+const ask=document.querySelector('#ask-ai');
+if(ask){
+ const trigger=document.querySelector('[aria-controls="ask-ai"]');
+ const copy=ask.querySelector('[data-copied]'),status=ask.querySelector('[role="status"]');
+ trigger.hidden=false;
+ trigger.onclick=async()=>{
+  status.textContent='';
+  copy.disabled=true;
+  showDialog(ask,trigger);
+  try{
+   const response=await fetch(document.querySelector('link[type="text/markdown"]').href);
+   if(!response.ok||response.headers.get('content-type')?.includes('text/html'))throw Error();
+   const markdown=await response.text();
+   copy.onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(markdown);
+     status.textContent=copy.dataset.copied;
+    }catch{status.textContent=copy.dataset.failed;}
+   };
+   copy.disabled=false;
+  }catch{status.textContent=copy.dataset.failed;}
+ };
+ ask.onclick=event=>{if(event.target===ask)ask.close();};
+ ask.onclose=()=>trigger.focus({preventScroll:true});
+ ask.querySelector('.bar button').onclick=()=>ask.close();
+}
 const takeover=document.querySelector('[data-takeover]');
 if(takeover){
  const {Takeover}=await import('./Takeover.jsx');

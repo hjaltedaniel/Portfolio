@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import solid from 'vite-plugin-solid';
-import { readContent } from './src/site.mjs';
+import { readContent,articleMarkdown } from './src/site.mjs';
 export default defineConfig(({isSsrBuild})=>({
  build:isSsrBuild ? {copyPublicDir:false} : {manifest:true,rollupOptions:{input:'src/main.jsx'}},
  server:{host:'127.0.0.1',port:5176,strictPort:true},
@@ -20,6 +20,12 @@ export default defineConfig(({isSsrBuild})=>({
   server.watcher.on('change',file=>{if(file.includes('/content/'))server.ws.send({type:'full-reload'});});
   server.middlewares.use(async(req,res,next)=>{
    const pathname=new URL(req.url,'http://localhost').pathname;
+   if(/^\/blog\/[a-z0-9-]+\.md$/.test(pathname)){
+    const data=readContent(),post=data.posts.find(p=>p.markdownPath===pathname);
+    if(!post)return res.writeHead(404).end();
+    res.setHeader('Content-Type','text/markdown; charset=utf-8');
+    return res.end(articleMarkdown(post,data.site));
+   }
    if(/\.[a-z0-9]+$/i.test(pathname)||pathname.startsWith('/@')||pathname.startsWith('/src/')||pathname.startsWith('/node_modules/'))return next();
    try{
     const {renderPage,notFound}=await server.ssrLoadModule('/src/render.jsx');

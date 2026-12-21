@@ -59,6 +59,34 @@ function Writing({page,posts,site}){
  </section>;
 }
 
+function Ask({path,site}){
+ const copy=site.ask,prompt=copy.prompt.replace('{url}',site.url+path);
+ const query=encodeURIComponent(prompt);
+ return <div class="ask">
+  <button hidden aria-haspopup="dialog" aria-controls="ask-ai">
+   <svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true">
+    <path d="M7 18Q2 17 2 10Q2 2 13 2T24 10Q24 19 13 18L6 22Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    {[8,13,18].map(x=><circle cx={x} cy="10" r="1.4" fill="currentColor"/>)}
+   </svg>
+   {copy.title}
+  </button>
+  <a href={path}>{copy.markdown}</a>
+  <dialog id="ask-ai" aria-labelledby="ask-title">
+   <section>
+    <div class="bar"><h2 id="ask-title">{copy.title}</h2><button type="button">{copy.close}</button></div>
+    <p>{copy.intro}</p>
+    <blockquote>{prompt}</blockquote>
+    <div class="ask-actions">
+     <a target="_blank" rel="noopener noreferrer" href={'https://chatgpt.com/?q='+query}>ChatGPT ↗</a>
+     <a target="_blank" rel="noopener noreferrer" href={'https://claude.ai/new?q='+query}>Claude ↗</a>
+     <button data-copied={copy.copied} data-failed={copy.failed}>{copy.copy}</button>
+    </div>
+    <p role="status"></p>
+   </section>
+  </dialog>
+ </div>;
+}
+
 function Article({page,site,posts}){
  const next=findPost(posts,page.next);
  const [before,after]=page.body.split('<!-- energy-example -->');
@@ -80,6 +108,7 @@ function Article({page,site,posts}){
    </div>
   </section>}
   {after && <Prose body={after}/>}
+  {page.markdownPath && <Ask path={page.markdownPath} site={site}/>}
   {next && <aside class="after">
    <div class="bar"><h2>{site.next}</h2><a href="/blog/">{site.nav[1].label}</a></div>
    <Entry post={next}/>

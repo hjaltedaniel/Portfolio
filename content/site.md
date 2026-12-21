@@ -36,4 +36,17 @@ notFoundTitle: Page not found
 notFoundLead: This page isn't here. Let's get you back to somewhere familiar.
 backHome: Back to home
 next: Read next
+ask:
+  title: Ask your AI friend
+  intro: Pick an assistant to open a new chat with this prompt.
+  prompt: >-
+    Read this article by Hjalte Daniel at {url} and talk it through with me.
+    In a few sentences, explain the main idea and challenge one assumption worth questioning.
+    Then ask me one specific question about my situation so we can explore how the idea might apply to me.
+    If you can't read the link, ask me to paste the article.
+  markdown: View Markdown
+  copy: Copy Markdown
+  copied: Article copied. Paste it into your chat.
+  failed: Open “View Markdown” and copy the article manually.
+  close: Close
 ---
