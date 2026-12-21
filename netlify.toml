@@ -14,6 +14,11 @@
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-g2+TD6R0CIth/mcxOnrVBH9OXEfGvW/x9ehR7zRw2pY='; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 [[headers]]
+  for = "/blog/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

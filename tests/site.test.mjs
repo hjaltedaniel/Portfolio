@@ -36,6 +36,26 @@ function checkReferences(html,slug){
  }
 }
 
+test('only published articles expose Markdown and matching assistant prompts',()=>{
+ for(const post of readContent(true).posts){
+  const path=post.slug.slice(0,-1)+'.md';
+  assert.equal(fs.existsSync('dist'+path),post.published);
+  const html=renderPage(post,data);
+  assert.equal(html.includes('type="text/markdown" href="'+path+'"'),post.published);
+  assert.equal(html.includes('id="ask-ai"'),post.published);
+  if(!post.published)continue;
+  const markdown=fs.readFileSync('dist'+path,'utf8');
+  assert.ok(markdown.startsWith('# '+post.title+'\n'));
+  assert.doesNotMatch(markdown,/<!--|^published:|\]\(\//m);
+  if(post.example)assert.ok(markdown.includes(post.example.fallback));
+  const links=[...elements(parse(html))].map(el=>attr(el,'href')).filter(url=>/^https:\/\/(chatgpt\.com|claude\.ai)\//.test(url));
+  for(const base of ['https://chatgpt.com/?q=','https://claude.ai/new?q=']){
+   const url=new URL(links.find(link=>link.startsWith(base)));
+   assert.equal(url.searchParams.get('q'),data.site.ask.prompt.replace('{url}',data.site.url+path));
+  }
+ }
+});
+
 test('article links resolve query strings and fragments against the destination',()=>{
  const slug='/blog/my-energy-data/';
  checkReferences('<a href="/tinkerings/?via=blog#village">Village</a>',slug);

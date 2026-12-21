@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { motion,showDialog } from './dialog.js';
 import './tinkerings.css';
 
 const demos={
@@ -9,7 +10,6 @@ const demos={
  gift:()=>import('./Draw.jsx')
 };
 
-const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function Icon({path}){
  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={path}/></svg>;
 }
@@ -68,7 +68,6 @@ function Viewer({copy,links,stories}){
  const loads=Object.create(null);
  let dialog,heading,opener;
  async function show(link){
-  const entering=!dialog.open;
   setCurrent(link);
   if(!link){
    if(!dialog.open)return;
@@ -85,15 +84,8 @@ function Viewer({copy,links,stories}){
   for(const story of stories.children)story.hidden=story!==article;
   heading.replaceChildren(link.querySelector('.plate').cloneNode(true),
    `${String(visible.indexOf(link)+1).padStart(2,'0')} / ${visible.length}　${link.querySelector('strong').textContent}`);
-  if(entering)dialog.showModal();
+  showDialog(dialog,link);
   if(movingFocus)heading.focus({preventScroll:true});
-  dialog.scrollTop=0;
-  if(motion()){
-   const source=link.getBoundingClientRect(),box=dialog.getBoundingClientRect();
-   dialog.style.transformOrigin=entering?`${source.x+source.width/2-box.x}px ${source.y+source.height/2-box.y}px`:'center';
-   dialog.animate([{opacity:.25,transform:entering?'scale(.8)':'translateY(12px)'},{opacity:1,transform:'none'}],
-    {duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
-  }
   const root=article.querySelector('[data-demo]');
   if(root && !root.hasChildNodes() && Object.hasOwn(demos,article.id)){
    // Share pending imports. Retrying after a CSS failure can mount an unstyled demo.

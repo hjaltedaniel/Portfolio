@@ -81,6 +81,35 @@ footer div {gap:18px}
 .prose img {margin:32px auto}
 .prose table {display:block;overflow:auto;border-collapse:collapse;font-size:16px;margin:30px 0}
 .prose td,.prose th {text-align:left;padding:12px;border-bottom:1px solid var(--line);min-width:145px}
+.ask,.ask-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
+.ask {margin-top:36px}
+.ask > button:not([hidden]) {display:inline-flex;align-items:center;gap:10px}
+html:has(dialog[open]) {overflow:hidden}
+dialog {background:var(--paper);color:inherit;border:0;padding:0;width:min(94vw,940px);max-width:100%;max-height:92dvh;overscroll-behavior:contain;border-radius:6px;box-shadow:0 20px 70px #08070842}
+dialog::backdrop {background:#211c16aa;backdrop-filter:blur(7px)}
+.ask dialog {width:min(540px,92vw)}
+.ask dialog section {padding:clamp(18px,4vw,32px)}
+@media(max-width:620px){
+ :is(.ask,.tinkerings) dialog {width:100%;max-height:94dvh;margin:auto auto 0;border-radius:16px 16px 0 0}
+}
+.ask .bar button {padding:6px;background:none;border:0;color:var(--red)}
+.ask .bar button:hover {text-decoration:underline}
+.ask p:not(:empty) {margin-top:18px;color:var(--muted)}
+.ask blockquote {margin:20px 0 26px;padding-left:16px;border-left:2px solid var(--red);overflow-wrap:anywhere}
+.ask-actions a {padding-block:10px;font-weight:500}
+.ask-actions button {padding:9px 12px}
+@media(prefers-reduced-motion:no-preference){
+ .ask > button:is(:hover,:focus-visible) circle {animation:ask-dot .5s ease-in-out 2}
+ .ask > button:is(:hover,:focus-visible) circle:nth-of-type(2) {animation-delay:.08s}
+ .ask > button:is(:hover,:focus-visible) circle:nth-of-type(3) {animation-delay:.16s}
+ dialog::backdrop {animation:shade .24s ease-out}
+ @keyframes shade {from{opacity:0}}
+ .ask [role=status]:not(:empty) {animation:ask-rise .26s cubic-bezier(.2,.8,.2,1) backwards}
+ .ask-actions a {transition:transform .18s ease-out}
+ .ask-actions a:is(:hover,:focus-visible) {transform:translate(2px,-2px)}
+ @keyframes ask-dot {50% {transform:translateY(-3px)}}
+ @keyframes ask-rise {from {opacity:0;transform:translateY(12px)}}
+}
 .after {margin-top:64px}
 .after .entry-title {font-size:24px}
 .about {display:flow-root}
