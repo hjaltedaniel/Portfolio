@@ -87,10 +87,36 @@ function Ask({path,site}){
  </div>;
 }
 
+function Chapters({series,chapters,page}){
+ return <details class="chapters">
+  <summary>
+   <span>{series.title} · {page.tea.chapter}</span>
+   <span>{series.contents}</span>
+  </summary>
+  <nav aria-label={series.title}>
+   <ol>{chapters.map(({title,post},i)=>{
+    const current=i+1===page.tea.number;
+    const label=current?series.current:!post?series.upcoming:post.published?series.ready:series.preview;
+    const row=<><span>{String(i+1).padStart(2,'0')}</span><span>{title}</span><small>{label}</small></>;
+    return <li aria-current={current?'page':undefined}>
+     {post&&!current?<a href={post.slug}>{row}</a>:<div>{row}</div>}
+    </li>;
+   })}</ol>
+  </nav>
+ </details>;
+}
+
 function Article({page,site,posts}){
+ const chapters=page.tea && site.blendid.chapters.map((title,i)=>{
+  const post=posts.find(p=>p.tea?.number===i+1);
+  return {title:post?.title||title,post};
+ });
+ const previous=chapters?.[page.tea.number-2];
+ const following=chapters?.[page.tea.number];
  const next=findPost(posts,page.next);
- const [before,after]=page.body.split('<!-- energy-example -->');
+ const [before,after]=page.body.split(page.tea?'<!-- tea-example -->':'<!-- energy-example -->');
  return <article class="reader">
+  {chapters && <Chapters series={site.blendid} chapters={chapters} page={page}/>}
   <h1>{page.title}</h1>
   <div class="byline">
    {page.mark && <Mark name={page.mark}/>}
@@ -100,6 +126,21 @@ function Article({page,site,posts}){
   </div>
   {page.jump && <a class="jump" href={'#'+anchor(page.jump)}>↓ {page.jump}</a>}
   <Prose body={before}/>
+  {page.tea && <figure class="blendid" data-tea aria-label={page.tea.title}>
+   <div class="store-head">
+    <div class="blendid-brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 18 18">
+        <path fill="#4FD1C5" d="M 0.423,0.425 H 17.554 V 17.57 H 0.423 Z" />
+        <path fill="#ffffff" d="m 6.223,0.487 v 6.53 H 3.594 A 0.533,0.533 0 0 0 3.061,7.551 v 6.845 c 0,0.296 0.238,0.534 0.533,0.534 H 9.116 A 0.532,0.532 0 0 0 9.649,14.396 V 7.551 A 0.533,0.533 0 0 0 9.116,7.017 h -2.63 v -6.53 z m -1.2,7.436 h 2.65 c 0.201,-0.004 0.201,0.301 0,0.297 H 5.037 C 4.84,8.229 4.826,7.933 5.023,7.923 Z" />
+    </svg>{page.tea.brand}</div>
+    {page.tea.options && <div class="store-options" hidden>
+     {page.tea.options.map((label,i)=><button type="button" aria-pressed={i===0}>{label}</button>)}
+    </div>}
+   </div>
+   <div class="store-views" aria-live="polite">
+    {page.tea.views.map((view,i)=><div class="store-view" hidden={i!==0} innerHTML={view}/>)}
+   </div>
+   <figcaption>{page.tea.caption}<noscript> {page.tea.fallback}</noscript></figcaption>
+  </figure>}
   {page.example && <section id="missing-reading" class="experiment">
    <h2>{page.example.title}</h2>
    <p>{page.example.caption}</p>
@@ -109,6 +150,12 @@ function Article({page,site,posts}){
   </section>}
   {after && <Prose body={after}/>}
   {page.markdownPath && <Ask path={page.markdownPath} site={site}/>}
+  {chapters && <nav class="chapter-turn" aria-label={page.tea.chapter}>
+   {previous?.post && <a href={previous.post.slug}><small>{site.blendid.previous}</small>{previous.title}</a>}
+   {following && (following.post
+    ? <a href={following.post.slug}><small>{site.blendid.next}</small>{following.title}</a>
+    : <div><small>{site.blendid.next} · {site.blendid.upcoming}</small>{following.title}</div>)}
+  </nav>}
   {next && <aside class="after">
    <div class="bar"><h2>{site.next}</h2><a href="/blog/">{site.nav[1].label}</a></div>
    <Entry post={next}/>

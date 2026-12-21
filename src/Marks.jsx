@@ -1,5 +1,9 @@
 // Small pen illustrations. The moving strokes belong to the subject of each essay.
 const drawings={
+ tea: <>
+  <path d="M10 24h48c-1 16-9 23-24 23S12 39 10 24ZM58 26c19-8 16 11-4 12M4 48q29 8 61 0"/>
+  <path class="steam" d="M24 18C15 9 31 11 24 3m11 15C26 9 42 11 35 3m11 15C37 9 53 11 46 3"/>
+ </>,
  energy: <>
   <path d="M5 46c13 4 25-2 23-10-2-7-13-3-7 4 7 8 25-3 27-11M39 18l18 11-3 5q-5 8-14 3t-4-13zM38 18l2-4 20 12-3 4M45 16l5-9 3 2-5 9m5 3 6-10 3 2-6 10"/>
   <path class="spark" d="M68 8l-7 10 8-2-5 10 14-16-9 3 4-7zM29 12l-4-5m1 12-9-2m10 9-5 3M65 36l8 3m-14 2 4 6"/>

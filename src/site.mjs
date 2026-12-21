@@ -16,11 +16,12 @@ export function checkIllustration(project,siteUrl){
  }
 }
 export function articleMarkdown(post,site){
- const example=post.example;
- const body=post.body.trim().replace(/<!-- energy-example -->/,()=>
+ const example=post.example||post.tea;
+ const body=post.body.trim().replace(/<!-- (energy|tea)-example -->/,()=>
   ['## '+example.title,example.caption,example.fallback].join('\n\n')
  ).replaceAll('](/',']('+site.url+'/');
- return `# ${post.title}\n\n[${site.fullName}](${site.url}/about/) · ${post.date} · [Original article](${site.url+post.slug})\n\n${body}\n`;
+ const chapter=post.tea ? site.blendid.title+' · '+post.tea.chapter+'\n\n' : '';
+ return `# ${post.title}\n\n[${site.fullName}](${site.url}/about/) · ${post.date} · [Original article](${site.url+post.slug})\n\n${chapter}${body}\n`;
 }
 export function readContent(drafts=false){
  const site=matter(fs.readFileSync('content/site.md','utf8')).data;
@@ -37,6 +38,12 @@ export function readContent(drafts=false){
  projects.sort((a,b)=>(a.order??Infinity)-(b.order??Infinity)||a.id.localeCompare(b.id));
  pages.find(page=>page.slug==='/tinkerings/').projects=projects;
  const all=read('content/blog').map(p=>({...p,article:true,slug:'/blog/'+p.slug+'/'}));
+ for(const post of all){
+  if(post.tea && (drafts||post.published)){
+   const chapter=site.blendid.position.replace('{number}',post.tea.number).replace('{total}',site.blendid.chapters.length);
+   post.tea={...post.tea,chapter,views:post.tea.views.map(name=>fs.readFileSync('content/blog/_blendid-'+name+'.md','utf8'))};
+  }
+ }
  const slugs=new Set();
  for(const p of [...pages,...all]){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(p.slug)||slugs.has(p.slug))throw Error('Invalid or duplicate slug: '+p.slug);

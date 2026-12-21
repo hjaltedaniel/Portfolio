@@ -1,3 +1,4 @@
+@import './tea.css';
 :root {
  --paper:#f8f5ed;
  --ink:#201f1b;
@@ -77,6 +78,7 @@ footer div {gap:18px}
 .prose h2,.experiment h2 {font-size:clamp(27px,3vw,34px);margin:1.6em 0 .65em}
 .prose h3 {font-size:23px;margin:1.4em 0 .6em}
 .prose :is(h2,h3) a {text-decoration:none}
+.reader:has(.blendid) pre {white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--red);padding:0 0 0 16px;font-size:14px}
 .prose strong,.prose th {font-weight:500}
 .prose img {margin:32px auto}
 .prose table {display:block;overflow:auto;border-collapse:collapse;font-size:16px;margin:30px 0}

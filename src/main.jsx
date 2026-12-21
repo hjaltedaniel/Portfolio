@@ -66,6 +66,12 @@ if(example){
  render(()=><Reading copy={copy}/>,example);
 }
 
+const tea=document.querySelector('[data-tea]');
+if(tea){
+ const {setupTea}=await import('./Tea.jsx');
+ setupTea(tea);
+}
+
 const picker=document.querySelector('.collection');
 if(picker){
  const {setupProjects}=await import('./Tinkerings.jsx');
