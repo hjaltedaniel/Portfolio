@@ -1,0 +1,93 @@
+@font-face {font-family:"Instrument Serif";font-display:swap;src:url("/blendid/instrument-serif-latin-400-normal.woff2") format("woff2")}
+@font-face {font-family:"Instrument Serif";font-style:italic;font-display:swap;src:url("/blendid/instrument-serif-latin-400-italic.woff2") format("woff2")}
+.chapters {margin-bottom:24px;border-block:1px solid var(--line);font-size:15px}
+.chapters summary {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;cursor:pointer;padding:10px 0;font-weight:500}
+.chapters summary::-webkit-details-marker {display:none}
+.chapters summary span:last-child {color:var(--red);white-space:nowrap}
+.chapters summary span:last-child::after {content:"";display:inline-block;width:7px;height:7px;margin:0 4px 3px 12px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.chapters[open] summary span:last-child::after {transform:rotate(225deg);margin-bottom:0}
+.chapters ol {width:100%;margin:0;padding:0;list-style:none}
+.chapters li>* {display:grid;grid-template-columns:2ch 1fr auto;align-items:baseline;gap:16px;border-top:1px solid var(--line);padding:11px 0;font-variant-numeric:tabular-nums}
+.chapters li div {color:var(--muted)}
+.chapters li[aria-current] div {color:var(--red);font-weight:500}
+.chapters a {text-decoration:none}
+.chapters a span:nth-child(2),.chapters summary:hover span:last-child {text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.chapters small,.chapter-turn small {font-size:13px;font-weight:500}
+.chapter-turn {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;border-top:2px solid;margin-top:48px;padding-top:20px;font-size:19px;line-height:1.35}
+.chapter-turn small {display:block;margin-bottom:6px;color:var(--muted)}
+@media(max-width:540px){
+ .chapters summary {font-size:14px}
+ .chapters li>* {grid-template-columns:2ch 1fr;gap:2px 12px}
+ .chapters small {grid-column:2}
+}
+.blendid {
+ --display:"Instrument Serif",Georgia,serif;
+ --paper:#faf4e9;
+ --ink:#241c16;
+ --mint:#4fd1c5;
+ --rule:1px solid #baad99;
+ margin:36px calc(-1 * clamp(0px,50vw - 380px,100px));
+ background:var(--paper);
+ color:var(--ink);
+ font:16px/1.45 "Helvetica Neue",Arial,sans-serif;
+ border-block:var(--rule);
+ container-type:inline-size;
+}
+.blendid [hidden] {display:none}
+.blendid a {color:inherit;text-decoration:none}
+.blendid a:hover {color:#08655f;text-decoration:underline}
+.blendid :focus-visible {outline-color:#08655f}
+.blendid figcaption {padding:16px 4%;font:14px/1.55 Inter,sans-serif;color:#534739;border-top:var(--rule)}
+.store-head,.blendid-brand,.store-options {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.store-head {justify-content:space-between;padding:15px 4%;border-bottom:var(--rule);gap:12px}
+.blendid-brand {font:bold 28px/1 Arial,sans-serif;letter-spacing:-.04em}
+.store-options button {padding:10px 12px;min-height:44px;background:transparent;color:inherit;border:var(--rule);font-size:15px}
+.store-options button:hover,.store-options button[aria-pressed=true] {background:var(--mint);border-color:var(--mint)}
+/* From Blendid Client/shop.css and flight.tsx, sized to the article. */
+.blendid .tasting-flight {--wash:#f9e4dc;background:var(--wash);display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:3%;padding-right:3%}
+.blendid [data-taste=citrus] {--wash:#ffecbb}
+.blendid [data-taste=spicy] {--wash:#f4c8ae}
+.blendid [data-taste=malty] {--wash:#edd7af}
+.blendid .flight-scene {position:relative;grid-row:1/4;overflow:hidden;isolation:isolate}
+.blendid .flight-photo {position:absolute;inset:0;height:100%;object-fit:cover}
+.blendid .flight-photo:first-child {z-index:1}
+.blendid .flight-title {padding:20px 0 10px;border-bottom:1px solid currentColor}
+.blendid .flight-title h3 {font-size:18px;font-weight:600}
+.blendid .cups {display:grid;align-content:center;padding-block:16px}
+.blendid .cups a {display:flex;align-items:center;gap:.22em;font:400 clamp(35px,5.6cqw,52px)/1.07 var(--display);letter-spacing:-.035em;min-height:46px}
+.blendid .cups a::before {content:"";background:currentColor;width:0;height:.54em;clip-path:polygon(0 47%,88% 47%,52% 6%,58% 0,100% 50%,58% 100%,52% 94%,88% 53%,0 53%);margin-left:-.22em}
+.blendid .cups [aria-pressed=true] {font-style:italic}
+.blendid .cups [aria-pressed=true]::before {width:.66em;margin-left:0}
+.blendid .pick {border-top:var(--rule);padding:16px 0;min-height:205px}
+.blendid .pick-tea {display:flex;gap:12px;align-items:center}
+.blendid .pick img {width:24%;mix-blend-mode:multiply}
+.blendid .pick h2,.blendid .tea-title {font:30px/1.1 var(--display);letter-spacing:-.025em}
+.blendid .pick small,.blendid .tea-grower,.blendid .journal-result small {font:600 12px/1.4 Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#634f41}
+.blendid .pick p,.blendid .tea-note {font:italic 16px/1.3 Georgia,serif;margin-top:6px}
+.blendid .pack {display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-top:12px}
+.blendid .pack strong {font:24px var(--display)}
+.blendid .pack-link,.blendid .flight-unit {display:block;color:#29544e;font-size:14px}
+.blendid .pack-link {text-decoration:underline;text-underline-offset:.2em}
+/* ProductListItem, DiscoveryRecommendations and JournalLinks excerpts. */
+.blendid .store-view:not(:has(.tasting-flight)) {padding:0 4% 24px}
+.blendid .catalog-result-count {margin:18px 0;font-weight:bold}
+.blendid .product-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%}
+.blendid .tea-link {display:flex;flex-direction:column;gap:4px}
+.blendid .tea-link img {aspect-ratio:1;object-fit:contain;max-height:230px;mix-blend-mode:multiply;margin-bottom:8px}
+.blendid .catalog-message {padding:0 0 20px}
+.blendid .catalog-message a {display:inline-block;margin-top:12px;text-decoration:underline;color:#15574f}
+.blendid .tea-shelf,.blendid .journal-shelf {border-top:var(--rule);padding-top:18px}
+.blendid .journal-shelf {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-top:24px}
+.blendid .journal-result {font:24px/1.08 var(--display);border-left:var(--rule);padding-left:16px}
+.blendid .journal-result small {display:block;margin-bottom:6px}
+.blendid .journal-all,.blendid .tea-shelf h2,.blendid .catalog-message h2 {font:italic 34px/1.08 var(--display)}
+@container (max-width:620px){
+ .blendid .tasting-flight {display:block;padding:0 5%}
+ .blendid .flight-scene {height:min(68cqw,320px);margin-inline:-5.5556%}
+ .blendid .cups {grid-template-columns:1fr 1fr;column-gap:8px;padding:8px 0}
+ .blendid .cups a {font-size:clamp(19px,6.6cqw,32px)}
+ .blendid .journal-shelf {grid-template-columns:1fr}
+ .blendid .journal-result {padding:0;border:0}
+ .blendid .tea-title {font-size:25px}
+ .blendid .tea-note {font-size:14px}
+}

@@ -8,6 +8,28 @@ phoneLink: "+4521267851"
 location: Funen, Denmark
 portraitAlt: Hjalte Daniel outdoors by the water, wearing glasses and a dark fleece.
 navLabel: Primary navigation
+blendid:
+  title: Brewing a better experience
+  position: Chapter {number} of {total}
+  contents: All chapters
+  current: Reading now
+  ready: Available
+  preview: Draft
+  upcoming: Coming soon
+  previous: Previous chapter
+  next: Next chapter
+  chapters:
+    - I got a little carried away with a tea shop
+    - What should a search for Earl Grey actually return?
+    - What do crumpets have to do with selling tea?
+    - What happens when someone buys a bag of tea?
+    - Letting an editor build a personalized tasting flight
+    - What if the webshop already knows why I’m here?
+    - Can Relewise teach Umbraco Engage something in return?
+    - Sometimes, you could just ask
+    - Are our recommendations actually helping?
+    - What’s a better recommendation actually worth?
+    - What I’d do differently on a real webshop
 shareLine1: Technology, people,
 shareLine2: and the way
 shareLine3: work gets done.
