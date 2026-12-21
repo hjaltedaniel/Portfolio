@@ -2,9 +2,9 @@
 title: What do crumpets have to do with selling tea?
 description: How a link an editor put in an Umbraco article gave me a useful answer to a search for something my webshop doesn't sell.
 slug: blendid-crumpets
-date: ""
+date: 2026-12-21
 updated: 2026-12-21
-published: false
+published: true
 mark: tea
 tea:
   number: 3

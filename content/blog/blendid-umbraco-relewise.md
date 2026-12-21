@@ -2,9 +2,9 @@
 title: I got a little carried away with a tea shop
 description: What it took to replace search in the Umbraco Commerce DemoStore, and why I spent so much time thinking about a box of Earl Grey.
 slug: blendid-umbraco-relewise
-date: ""
+date: 2026-12-21
 updated: 2026-12-21
-published: false
+published: true
 mark: tea
 tea:
   number: 1

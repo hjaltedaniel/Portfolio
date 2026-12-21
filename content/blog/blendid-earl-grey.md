@@ -2,9 +2,9 @@
 title: What should a search for Earl Grey actually return?
 description: I gave a tea shop a perfectly good reason to return zero results. Here's what I'd like it to do next.
 slug: blendid-earl-grey
-date: ""
+date: 2026-12-21
 updated: 2026-12-21
-published: false
+published: true
 mark: tea
 tea:
   number: 2
