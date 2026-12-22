@@ -2,9 +2,9 @@
 title: Can Relewise teach Umbraco Engage something in return?
 description: I set up an abandoned basket trigger, sent absolutely nobody an email and managed to recommend £76.95 worth of Matcha sets to myself.
 slug: blendid-triggers
-date: ""
+date: 2026-12-22
 updated: 2026-12-22
-published: false
+published: true
 mark: tea
 tea:
   number: 7

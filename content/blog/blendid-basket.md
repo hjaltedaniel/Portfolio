@@ -2,9 +2,9 @@
 title: What happens when someone buys a bag of tea?
 description: I managed to spend an extra £1.41 on exactly the same amount of Earl Grey. Following a pack through Umbraco Commerce, Relewise and Engage helped explain why.
 slug: blendid-basket
-date: ""
+date: 2026-12-22
 updated: 2026-12-22
-published: false
+published: true
 mark: tea
 tea:
   number: 4

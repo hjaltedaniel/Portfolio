@@ -2,9 +2,9 @@
 title: What if the webshop already knows why I’m here?
 description: Two people search for Earl Grey. One of them has spent the last ten minutes reading gift guides. How do I get that information from Umbraco Engage into Relewise?
 slug: blendid-shopper-intent
-date: ""
+date: 2026-12-22
 updated: 2026-12-22
-published: false
+published: true
 mark: tea
 tea:
   number: 6

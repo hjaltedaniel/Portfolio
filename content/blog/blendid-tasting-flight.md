@@ -2,9 +2,9 @@
 title: Letting an editor build a personalized tasting flight
 description: I wanted the person editing the homepage in Umbraco to be able to put something spicy first without having to pick a tea for everybody who visits it.
 slug: blendid-tasting-flight
-date: ""
+date: 2026-12-22
 updated: 2026-12-22
-published: false
+published: true
 mark: tea
 tea:
   number: 5
