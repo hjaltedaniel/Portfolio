@@ -104,6 +104,16 @@ I've added a little bit of code called `EngageProfileSync` to Blendid. It listen
 
 One pageview can give me quite a few of those in very quick succession. I schedule one update for the visitor at the end of the request so I can read the resulting profile.
 
+## What if I'm just having a look in the backoffice?
+
+I'd quite like to be able to preview the webshop as a Gift Shopper in Engage without spending the next fortnight looking at tea caddies myself.
+
+So before I send the profile update, I ask Engage whether personalisation is allowed for this request. If it isn't, I skip the update. I do the same if I'm previewing a segment or simulating one in Engage.
+
+There's a small detail here that's worth pointing out. If I've already told Relewise that you're a Gift Shopper, skipping the next update won't remove you from that segment in Relewise. For that I need to send it something.
+
+## How do I tell Relewise I've finished shopping?
+
 I keep the names and IDs of the active personas and journey stages as user data in Relewise. For the segments I've used classifications. Here's the part of the code that updates one of them.
 
 ~~~csharp

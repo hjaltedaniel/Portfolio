@@ -1,7 +1,6 @@
 <ul class="cart-lines">
 <li>
-<a class="cart-photo" href="https://blendid.relewise.hjaltedaniel.io/products/nemi/earl-grey/?pack=595ae070-e03e-4c64-ba5c-2b6b26e6c7d6">
-<img class="basket-image" src="/blendid/nemiteas_teabags_p-p_white_earlgrey_square.jpg" alt=""></a>
+<span class="cart-photo"><img class="basket-image" src="/blendid/nemiteas_teabags_p-p_white_earlgrey_square.jpg" alt=""></span>
 <div class="cart-pack"><span>Nemi</span>
 <h2>
 <a href="https://blendid.relewise.hjaltedaniel.io/products/nemi/earl-grey/?pack=595ae070-e03e-4c64-ba5c-2b6b26e6c7d6">Earl Grey</a></h2>
