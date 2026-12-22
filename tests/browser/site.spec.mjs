@@ -7,15 +7,19 @@ import {renderPage} from '../../output/ssr/render.js';
 const data=readContent();
 const collection=data.pages.find(p=>p.slug==='/tinkerings/');
 
-// Render controlled projects with the same client bundle as the published collection.
-async function useProjects(page,projects){
+// Render test pages with the production client bundle.
+async function usePage(page,content,site){
  const html=fs.readFileSync('dist/tinkerings/index.html','utf8');
  const assets={
   js:html.match(/<script type="module" src="([^"]+)"/)[1],
   css:[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1])
  };
- const body=renderPage({...collection,projects},data,assets);
- await page.route('**/tinkerings/',route=>route.fulfill({contentType:'text/html',body}));
+ const body=renderPage(content,site,assets);
+ await page.route('**'+content.slug,route=>route.fulfill({contentType:'text/html',body}));
+}
+
+function useProjects(page,projects){
+ return usePage(page,{...collection,projects},data);
 }
 
 const map={id:'bike-map',name:'Bike map',title:'Rain & shine?',illustration:'/favicon.svg',
@@ -241,4 +245,64 @@ test.describe('published collection without JavaScript',()=>{
    expect(await story.locator('a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))).toEqual(expected);
   }
  });
+});
+
+async function openChapter(page,number){
+ const drafts=readContent(true);
+ const post=drafts.posts.find(p=>p.tea?.number===number);
+ await usePage(page,post,drafts);
+ await page.route('**/blendid/backoffice/*.png',route=>{
+  const file='public'+new URL(route.request().url()).pathname;
+  return route.fulfill({path:file});
+ });
+ await page.goto(post.slug);
+ return page.locator('[data-tea]');
+}
+
+test('basket shows the selected pack, subtotal and one named product link',async({page})=>{
+ const demo=await openChapter(page,4);
+ for(const [label,total] of [['1 × 30 bags','£8.49'],['2 × 30 bags','£16.98'],['2 × 15 bags','£9.90']]){
+  await demo.getByRole('button',{name:label}).click();
+  await expect(demo.locator('.cart-summary:visible strong')).toHaveText(total);
+  await expect(demo.getByRole('link')).toHaveCount(1);
+  await expect(demo.getByRole('link')).toHaveAccessibleName('Earl Grey');
+ }
+});
+
+test('moving a flavour keeps its tea and reset restores the original flight',async({page})=>{
+ const demo=await openChapter(page,5);
+ const cups=demo.locator('.cups a');
+ const original=await cups.allTextContents();
+ await demo.getByRole('button',{name:'Spicy & Sweet'}).click();
+ await demo.getByRole('button',{name:'Move this flavour to the top'}).click();
+ await expect(cups.first()).toHaveText('Spicy & Sweet');
+ await expect(demo.locator('.pick:visible')).toContainText('Cardamom Chai');
+ await demo.getByRole('button',{name:'Restore original order'}).click();
+ await expect(cups).toHaveText(original);
+ await expect(demo.locator('.pick:visible')).toContainText('Earl Grey');
+});
+
+test('the caddy moves up only for a gift shopper with the rule enabled',async({page})=>{
+ const demo=await openChapter(page,6);
+ const first=demo.locator('.tea-grower').first();
+ await expect(first).toHaveText('Nemi');
+ await demo.getByRole('button',{name:'Gift Shopper'}).click();
+ await expect(first).toHaveText('Twinings');
+ await demo.getByRole('checkbox').uncheck();
+ await expect(first).toHaveText('Nemi');
+ await demo.getByRole('checkbox').check();
+ await demo.getByRole('button',{name:'No active persona'}).click();
+ await expect(first).toHaveText('Nemi');
+});
+
+test('returning shoppers can resume a search and compare teas',async({page})=>{
+ const demo=await openChapter(page,7);
+ await expect(demo.locator('.basket-resume')).toContainText('Earl Grey');
+ await demo.getByRole('button',{name:'Search'}).click();
+ await expect(demo.locator('.basket-resume')).toBeHidden();
+ await expect(demo.getByRole('heading',{name:/Still looking for Matcha/})).toBeVisible();
+ await demo.getByRole('button',{name:'Product page'}).click();
+ await demo.locator('summary').click();
+ await expect(demo.locator('.tea-compare-pair')).toBeVisible();
+ await expect(demo.locator('.tea-compare-pair')).toContainText('English Breakfast');
 });

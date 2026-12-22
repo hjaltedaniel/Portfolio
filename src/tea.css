@@ -91,3 +91,51 @@
  .blendid .tea-title {font-size:25px}
  .blendid .tea-note {font-size:14px}
 }
+
+.blendid .cart-lines {list-style:none;padding:0;margin:0}
+.blendid .cart-lines li {display:grid;grid-template-columns:24% 1fr auto;align-items:center;gap:4%;padding:20px 0}
+.blendid .cart-photo img,.blendid .basket-image {mix-blend-mode:multiply}
+.blendid .cart-pack h2,.blendid .cart-summary h2 {font:34px/1.1 var(--display)}
+.blendid .cart-summary h2 {display:flex;justify-content:space-between}
+.blendid .cart-summary strong {font-weight:400}
+.blendid .cart-summary {padding-top:18px;border-top:var(--rule)}
+.blendid .cart-summary p,.blendid .cart-pack p {font-size:14px;color:#604c3e;margin-top:5px}
+.blendid .cart-lines strong {font-variant-numeric:tabular-nums}
+.blendid .tasting-flight:has(.flight-editor) {grid-template-rows:auto 1fr auto auto}
+.blendid .flight-scene {grid-row:1/-1}
+.flight-editor {padding:12px 0;border-top:var(--rule);font-size:14px}
+.flight-editor button {font-size:14px;padding:8px}
+.flight-editor button:disabled,.flight-editor button:disabled:hover {cursor:default;color:#665f56;background:transparent;border:var(--rule)}
+.flight-editor p,.tea-profile p {margin-top:10px}
+.tea-profile {padding:16px 4%;font-size:15px}
+.tea-profile label {display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tea-profile input {width:19px;height:19px;accent-color:#08655f;flex:none;margin:0}
+.tea-profile .profile-order {margin:0;color:#15574f}
+@container(max-width:440px){
+ .blendid .cart-lines li {grid-template-columns:28% 1fr;gap:10px}
+ .blendid .cart-lines strong {grid-column:2}
+ .blendid .store-options button {font-size:14px;padding:8px}
+}
+.blendid .basket-return,.blendid .tea-compare {margin-top:24px}
+.blendid .basket-resume,.blendid .basket-extra a {display:flex;align-items:center;gap:4%;padding:16px;flex-wrap:wrap;font-size:14px}
+.blendid .basket-resume {background:#d9efe8}
+.blendid .basket-return img {width:22%;max-width:112px;mix-blend-mode:multiply}
+.blendid .basket-return span:first-of-type {flex:1}
+.blendid .basket-return strong,.blendid .tea-compare h3,.blendid .resume-search h2 {display:block;font:clamp(25px,5cqw,38px)/1.1 var(--display);margin:4px 0}
+.blendid .basket-return small {font-size:14px}
+.blendid .basket-resume-action,.blendid .resume-search>div:first-child a,.blendid .tea-compare>a {display:inline-block;font-weight:bold;margin:12px 0;color:#15574f}
+.blendid .tea-compare summary {cursor:pointer;padding:14px;background:#d9efe8;font-size:18px}
+.blendid .tea-compare-pair {display:grid;grid-template-columns:1fr 1fr;gap:5%;font-size:15px}
+.blendid .tea-compare-pair img {display:block;width:100%;max-height:210px;object-fit:contain;mix-blend-mode:multiply}
+.blendid .tea-compare-pair strong {display:block}
+.blendid .tea-compare p {margin:10px 0}
+@media(prefers-reduced-motion:no-preference){
+ .blendid .store-view:not([hidden]),.blendid .tea-compare[open] .tea-compare-pair {animation:tea-appear .28s ease-out}
+ @keyframes tea-appear {from {opacity:0;transform:translateY(6px)}}
+}
+@container(max-width:520px){
+ .blendid .basket-resume-action {flex-basis:100%;margin-bottom:0;text-align:right}
+}
+.blendid .store-options button:not(:disabled):hover {color:var(--ink)}
+.prose p:has(>a[href^="/blendid/backoffice/"]) {margin:32px 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.prose a[href^="/blendid/backoffice/"] img {width:auto;max-width:100%;margin:0 auto 12px;border:1px solid var(--line);cursor:zoom-in}

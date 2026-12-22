@@ -136,6 +136,21 @@ function Article({page,site,posts}){
      {page.tea.options.map((label,i)=><button type="button" aria-pressed={i===0}>{label}</button>)}
     </div>}
    </div>
+   {page.tea.profile && <div class="tea-profile" hidden>
+    <div class="store-options">
+     {page.tea.profile.options.map((label,i)=><button type="button" aria-pressed={i===0} data-segment={page.tea.profile.segments[i]}>{label}</button>)}
+    </div>
+    <p>{page.tea.profile.label} · <strong aria-live="polite">{page.tea.profile.segments[0]}</strong></p>
+    <label><input type="checkbox" checked/> {page.tea.profile.rule}</label>
+    <p class="profile-order" role="status" data-active={page.tea.profile.active} data-inactive={page.tea.profile.inactive}>{page.tea.profile.inactive}</p>
+   </div>}
+   {page.tea.edit && <div class="flight-editor" hidden>
+    <div class="store-options">
+     <button type="button" data-promote>{page.tea.edit.move}</button>
+     <button type="button" data-reset>{page.tea.edit.reset}</button>
+    </div>
+    <p>{page.tea.edit.first} · <strong aria-live="polite"></strong></p>
+   </div>}
    <div class="store-views" aria-live="polite">
     {page.tea.views.map((view,i)=><div class="store-view" hidden={i!==0} innerHTML={view}/>)}
    </div>

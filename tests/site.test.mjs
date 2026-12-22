@@ -196,3 +196,8 @@ test('the childhood view is optional and confined to Home',()=>{
   assert.doesNotMatch(fs.readFileSync('dist'+other.slug+'index.html','utf8'),/data-takeover=/);
  }
 });
+
+test('only backoffice screenshots used by published articles ship',()=>{
+ const expected=new Set(data.posts.flatMap(post=>[...post.body.matchAll(/!\[.*?\]\(\/blendid\/backoffice\/([^)]*)\)/g)].map(match=>match[1])));
+ assert.deepEqual(new Set(fs.readdirSync('dist/blendid/backoffice')),expected);
+});

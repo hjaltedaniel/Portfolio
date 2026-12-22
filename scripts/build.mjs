@@ -3,6 +3,11 @@ import path from 'node:path';
 import { readContent,sitemap,rss,articleMarkdown } from '../src/site.mjs';
 import { renderPage,notFound } from '../output/ssr/render.js';
 const data=readContent();
+// Vite copies all public assets, including screenshots for unpublished chapters.
+const backoffice='dist/blendid/backoffice';
+for(const file of fs.readdirSync(backoffice)){
+ if(!data.posts.some(post=>post.body.includes('/blendid/backoffice/'+file)))fs.unlinkSync(path.join(backoffice,file));
+}
 const preview=Boolean(process.env.CONTEXT&&process.env.CONTEXT!=='production');
 const entry=JSON.parse(fs.readFileSync('dist/.vite/manifest.json','utf8'))['src/main.jsx'];
 const assets={js:'/'+entry.file,css:entry.css.map(file=>'/'+file)};
